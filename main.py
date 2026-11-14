@@ -1,3 +1,16 @@
+#!/usr/bin/env python3
+import os
+import sys
+
+# Auto-detect and switch to local project virtualenv if running outside it
+_LOCAL_VENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "env", "bin", "python")
+if os.path.exists(_LOCAL_VENV) and os.path.abspath(sys.executable) != os.path.abspath(_LOCAL_VENV):
+    try:
+        import kivy  # Check if global environment already has kivy
+    except ImportError:
+        import subprocess
+        sys.exit(subprocess.call([_LOCAL_VENV] + sys.argv))
+
 from kivy.app import App
 from kivy.core.window import Window
 from kivy.properties import NumericProperty
