@@ -60,15 +60,15 @@
 <NotificationModal>:
     size_hint: None, None
     width: min(app.root.width * 0.88, dp(400)) if app.root else dp(320)
-    height: dp(210)
+    height: dp(230)
     background: ''
     background_color: Theme.SURFACE_OVERLAY
     auto_dismiss: False
 
     BoxLayout:
         orientation: 'vertical'
-        padding: dp(20)
-        spacing: dp(14)
+        padding: [dp(20), dp(16)]
+        spacing: dp(10)
         canvas.before:
             Color:
                 rgba: Theme.SURFACE_PRIMARY
@@ -82,13 +82,21 @@
                 rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
                 width: dp(1)
 
+        Image:
+            id: notif_icon
+            source: 'assets/green_shield.png'
+            size_hint: None, None
+            size: dp(32), dp(32)
+            pos_hint: {'center_x': 0.5}
+            color: Theme.SUCCESS
+
         Label:
             id: notif_title
             text: '[b]Notice[/b]'
             markup: True
-            font_size: sp(17)
+            font_size: sp(16)
             size_hint_y: None
-            height: dp(28)
+            height: dp(24)
             color: Theme.TEXT_PRIMARY
             halign: 'center'
             text_size: self.size
@@ -751,7 +759,7 @@
                 on_release: root.view_profile()
                 canvas.before:
                     Color:
-                        rgba: Theme.SURFACE_SECONDARY
+                        rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_SECONDARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
@@ -771,7 +779,7 @@
                 on_release: root.go_to_chat()
                 canvas.before:
                     Color:
-                        rgba: Theme.SURFACE_HOVER
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.SURFACE_HOVER
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
@@ -787,7 +795,7 @@
                 on_release: root.buy_item()
                 canvas.before:
                     Color:
-                        rgba: Theme.SUCCESS
+                        rgba: Theme.SUCCESS_HOVER if self.state == 'down' else Theme.SUCCESS
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
@@ -1004,14 +1012,14 @@
 <ReviewModal>:
     size_hint: None, None
     width: min(app.root.width * 0.90, dp(440)) if app.root else dp(320)
-    height: dp(360)
+    height: dp(380)
     background: ''
     background_color: Theme.SURFACE_OVERLAY
 
     BoxLayout:
         orientation: 'vertical'
         padding: dp(20)
-        spacing: dp(14)
+        spacing: dp(12)
         canvas.before:
             Color:
                 rgba: Theme.SURFACE_PRIMARY
@@ -1046,7 +1054,7 @@
         # Star Rating Selector
         BoxLayout:
             size_hint_y: None
-            height: dp(44)
+            height: dp(40)
             spacing: dp(12)
             pos_hint: {'center_x': 0.5}
             size_hint_x: None
@@ -1071,6 +1079,15 @@
                 rating_index: 5
                 current_rating: root.current_rating
                 on_release: root.current_rating = 5
+
+        Label:
+            text: 'Tap a star to rate' if root.current_rating == 0 else ('Poor (1/5)' if root.current_rating == 1 else ('Fair (2/5)' if root.current_rating == 2 else ('Good (3/5)' if root.current_rating == 3 else ('Very Good (4/5)' if root.current_rating == 4 else 'Excellent (5/5)!'))))
+            font_size: sp(12)
+            bold: True
+            color: Theme.WARNING if root.current_rating > 0 else Theme.TEXT_MUTED
+            size_hint_y: None
+            height: dp(18)
+            halign: 'center'
 
         TextInput:
             id: review_comment
