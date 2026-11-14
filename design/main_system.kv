@@ -690,6 +690,19 @@
                 pos_hint: {'center_y': 0.5}
                 on_text: root.filter_products()
 
+            Button:
+                text: '✕'
+                font_size: sp(14)
+                bold: True
+                size_hint: None, None
+                size: (dp(24), dp(24)) if search_bar.text else (dp(0), dp(0))
+                opacity: 1 if search_bar.text else 0
+                disabled: not bool(search_bar.text)
+                pos_hint: {'center_y': 0.5}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: search_bar.text = ''
+
         # Category Filter Pills ScrollView
         ScrollView:
             size_hint_y: None
@@ -985,6 +998,19 @@
                 padding: [0, dp(12)]
                 pos_hint: {'center_y': 0.5}
                 on_text: root.filter_services()
+
+            Button:
+                text: '✕'
+                font_size: sp(14)
+                bold: True
+                size_hint: None, None
+                size: (dp(24), dp(24)) if search_bar.text else (dp(0), dp(0))
+                opacity: 1 if search_bar.text else 0
+                disabled: not bool(search_bar.text)
+                pos_hint: {'center_y': 0.5}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: search_bar.text = ''
 
         # Category Filter Pills
         ScrollView:
@@ -1585,7 +1611,7 @@
             BoxLayout:
                 orientation: 'vertical'
                 size_hint_y: None
-                height: dp(200)
+                height: dp(230)
                 padding: dp(20)
                 spacing: dp(8)
                 canvas.before:
@@ -1620,6 +1646,68 @@
                     height: dp(40)
                     text_size: self.size
                     halign: 'left'
+
+                # Quick Amount Presets
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(28)
+                    spacing: dp(8)
+                    Button:
+                        text: '+₱100'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '100'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱200'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '200'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱500'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '500'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱1,000'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '1000'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
 
                 TextInput:
                     id: amount_input
