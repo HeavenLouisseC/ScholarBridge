@@ -1,389 +1,547 @@
-# ==========================================
-# DOMAIN: SYSTEM & NETWORK MODALS
-# ==========================================
+#:import Theme core.theme.Theme
 
-# -------------------------------
-# COMPONENT: Global Notification
-# -------------------------------
+# =============================================================================
+# DOMAIN: SYSTEM & NETWORK MODALS
+# Unified with Scholar-Bridge Design System
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Global In-App Notification Banner
+# -----------------------------------------------------------------------------
 <SimulatedNotification>:
-    size_hint: 0.9, None
-    height: dp(70)
+    size_hint: None, None
+    width: min(root.parent.width * 0.92, dp(460)) if root.parent else dp(320)
+    height: dp(68)
     pos_hint: {'center_x': 0.5, 'top': 0.98}
     canvas.before:
         Color:
-            rgba: 0.15, 0.16, 0.22, 1
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(15)]
+            radius: [dp(14)]
         Color:
-            rgba: 0.43, 0.33, 0.85, 1
+            rgba: Theme.PRIMARY
         Line:
             width: dp(1.5)
-            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(15)]
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+
     BoxLayout:
-        padding: dp(15)
-        spacing: dp(15)
+        padding: [dp(14), dp(10)]
+        spacing: dp(12)
         Image:
-            source: 'assets/email.png'
-            size_hint_x: None
-            width: dp(30)
-            color: 0.43, 0.33, 0.85, 1
+            source: 'assets/notification.png'
+            size_hint: None, None
+            size: dp(26), dp(26)
+            pos_hint: {'center_y': 0.5}
+            color: Theme.PRIMARY_LIGHT
         BoxLayout:
             orientation: 'vertical'
+            spacing: dp(2)
             Label:
-                text: "[b]New Message: ScholarBridge[/b]"
+                text: "[b]ScholarBridge Alert[/b]"
                 markup: True
-                font_size: sp(14)
+                font_size: sp(13)
+                color: Theme.TEXT_PRIMARY
                 halign: 'left'
                 text_size: self.size
             Label:
                 text: root.message_text
-                font_size: sp(12)
-                color: 0.8, 0.8, 0.8, 1
+                font_size: sp(11)
+                color: Theme.TEXT_SECONDARY
                 halign: 'left'
                 text_size: self.size
+                shorten: True
+                shorten_from: 'right'
 
-# -------------------------------
-# COMPONENT: Basic Alert Box
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Unified Alert / Notice Dialog
+# -----------------------------------------------------------------------------
 <NotificationModal>:
-    size_hint: 0.8, None
-    height: dp(200)
+    size_hint: None, None
+    width: min(app.root.width * 0.88, dp(400)) if app.root else dp(320)
+    height: dp(210)
     background: ''
-    background_color: 0, 0, 0, 0
+    background_color: Theme.SURFACE_OVERLAY
+    auto_dismiss: False
+
     BoxLayout:
         orientation: 'vertical'
         padding: dp(20)
-        spacing: dp(15)
+        spacing: dp(14)
         canvas.before:
             Color:
-                rgba: 0.15, 0.16, 0.22, 1
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(15)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_MEDIUM
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         Label:
             id: notif_title
             text: '[b]Notice[/b]'
             markup: True
-            font_size: sp(18)
+            font_size: sp(17)
             size_hint_y: None
-            height: dp(30)
-            color: 1, 1, 1, 1
+            height: dp(28)
+            color: Theme.TEXT_PRIMARY
+            halign: 'center'
+            text_size: self.size
+
         Label:
             id: notif_message
             text: 'Message goes here.'
-            font_size: sp(14)
-            color: 0.8, 0.8, 0.8, 1
+            font_size: sp(13)
+            color: Theme.TEXT_SECONDARY
             text_size: self.width, None
             halign: 'center'
             valign: 'middle'
+
         Button:
-            text: '[b]OK[/b]'
+            text: '[b]Dismiss[/b]'
             markup: True
+            font_size: sp(13)
             size_hint_y: None
-            height: dp(45)
-            background_color: 0,0,0,0
+            height: dp(42)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY
             canvas.before:
                 Color:
-                    rgba: 0.43, 0.33, 0.85, 1
+                    rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
                 RoundedRectangle:
                     size: self.size
                     pos: self.pos
-                    radius: [dp(22)]
+                    radius: [dp(10)]
             on_release: root.dismiss()
 
-# -------------------------------
-# COMPONENT: Server & Offline Modals
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Network Offline Alert Banner
+# -----------------------------------------------------------------------------
 <OfflineBanner>:
     canvas.before:
         Color:
-            rgba: 0.85, 0.26, 0.33, 0.95
+            rgba: Theme.DANGER
         Rectangle:
             pos: self.pos
             size: self.size
     Label:
-        text: '  You are offline. Viewing cached data.'
-        font_size: sp(13)
-        color: 1, 1, 1, 1
+        text: '  Offline Mode Active • Viewing cached local data'
+        font_size: sp(12)
+        color: Theme.TEXT_ON_PRIMARY
         bold: True
 
+# -----------------------------------------------------------------------------
+# COMPONENT: Server Host & Offline Configuration
+# -----------------------------------------------------------------------------
 <ServerSelectorModal>:
-    size_hint: 0.85, None
-    height: dp(230)
-    background: '' 
-    background_color: 0, 0, 0, 0     
+    size_hint: None, None
+    width: min(app.root.width * 0.90, dp(440)) if app.root else dp(340)
+    height: dp(290)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+    auto_dismiss: False
+
     BoxLayout:
         orientation: 'vertical'
-        padding: dp(25)
-        spacing: dp(15)
+        padding: dp(20)
+        spacing: dp(12)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1  
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_MEDIUM
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         Label:
-            text: '[b]Server Configuration[/b]'
+            text: '[b]Server Connection[/b]'
             markup: True
-            font_size: sp(18)
+            font_size: sp(17)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
-            height: dp(30)
+            height: dp(24)
             text_size: self.size
             halign: 'left'
-            valign: 'middle'
+
         Label:
-            text: 'Enter the IPv4 address and port of your active ScholarBridge host.'
-            color: 0.6, 0.6, 0.6, 1
+            text: 'Configure the active ScholarBridge API host IP & port:'
+            color: Theme.TEXT_MUTED
             font_size: sp(12)
             size_hint_y: None
-            height: dp(30)
+            height: dp(20)
             text_size: self.size
             halign: 'left'
-            valign: 'top'
+
         TextInput:
             id: server_ip_input
-            hint_text: 'e.g. 192.168.1.5:5000'
+            hint_text: 'e.g. 127.0.0.1:5000'
+            hint_text_color: Theme.TEXT_DISABLED
             size_hint_y: None
-            height: dp(50)
-            background_normal: ''
-            background_color: 0.15, 0.16, 0.22, 1
-            foreground_color: 1, 1, 1, 1
-            hint_text_color: 0.5, 0.5, 0.5, 1
-            cursor_color: 0.43, 0.33, 0.85, 1
+            height: dp(44)
             multiline: False
-            padding: [dp(15), (self.height - self.line_height) / 2]
-            canvas.after:
+            background_color: 0, 0, 0, 0
+            foreground_color: Theme.TEXT_PRIMARY
+            cursor_color: Theme.PRIMARY_LIGHT
+            padding: [dp(14), dp(12)]
+            canvas.before:
                 Color:
-                    rgba: 1, 1, 1, 0.2
+                    rgba: Theme.SURFACE_INPUT
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+                Color:
+                    rgba: Theme.BORDER_MEDIUM
                 Line:
-                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(8)]
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
                     width: dp(1)
+
+        # Action Buttons
         BoxLayout:
-            size_hint_y: None
-            height: dp(45)
             spacing: dp(10)
+            size_hint_y: None
+            height: dp(42)
+
             Button:
-                text: '[b]Work Offline[/b]'
-                markup: True
-                background_color: 0,0,0,0
+                text: 'Offline Mode'
+                font_size: sp(12)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
+                on_release: root.set_offline_mode()
                 canvas.before:
                     Color:
-                        rgba: 0.15, 0.16, 0.22, 1
+                        rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_SECONDARY
                     RoundedRectangle:
-                        size: self.size
                         pos: self.pos
+                        size: self.size
                         radius: [dp(10)]
-                on_release: root.set_offline_mode()
+                    Color:
+                        rgba: Theme.BORDER_SUBTLE
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+                        width: dp(1)
+
             Button:
                 text: '[b]Connect[/b]'
                 markup: True
-                background_color: 0,0,0,0
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.save_server()
                 canvas.before:
                     Color:
-                        rgba: 0.43, 0.33, 0.85, 1
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
                     RoundedRectangle:
-                        size: self.size
                         pos: self.pos
+                        size: self.size
                         radius: [dp(10)]
-                on_release: 
-                    root.save_server()
-                    root.set_online_mode(server_ip_input.text)
 
+        Button:
+            text: 'Cancel'
+            font_size: sp(12)
+            size_hint_y: None
+            height: dp(34)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_MUTED
+            on_release: root.dismiss()
 
-# ==========================================
-# DOMAIN: AUTHENTICATION MODALS
-# ==========================================
-
-# -------------------------------
-# COMPONENT: OTP Reset Modal
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Password Recovery Modals (OTP Verification & New Password)
+# -----------------------------------------------------------------------------
 <ResetPasswordModal@ModalView>:
-    size_hint: 0.85, 0.45
-    background_color: 0, 0, 0, 0.7
+    size_hint: None, None
+    width: min(app.root.width * 0.90, dp(420)) if app.root else dp(320)
+    height: dp(260)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
     auto_dismiss: False
+
     BoxLayout:
         orientation: 'vertical'
         padding: dp(20)
-        spacing: dp(15)
+        spacing: dp(14)
         canvas.before:
             Color:
-                rgba: 0.08, 0.09, 0.14, 1
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_MEDIUM
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         Label:
-            text: "[b]RESET PASSWORD[/b]"
+            text: "[b]Verify Identity[/b]"
             markup: True
-            font_size: sp(18)
+            font_size: sp(17)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
-            height: dp(30)
+            height: dp(24)
+
         Label:
-            text: "Enter the 6-digit code sent to your email"
-            font_size: sp(13)
-            color: 0.6, 0.6, 0.6, 1
+            text: "Enter the 6-digit verification code:"
+            font_size: sp(12)
+            color: Theme.TEXT_MUTED
             size_hint_y: None
-            height: dp(20)
+            height: dp(18)
+
         TextInput:
             id: otp_input
             hint_text: "000000"
+            hint_text_color: Theme.TEXT_DISABLED
             input_filter: "int"
             halign: "center"
-            font_size: sp(24)
+            font_size: sp(22)
             multiline: False
-            background_color: 0.11, 0.12, 0.18, 1
-            foreground_color: 1, 1, 1, 1
+            background_color: 0, 0, 0, 0
+            foreground_color: Theme.TEXT_PRIMARY
+            cursor_color: Theme.PRIMARY_LIGHT
             size_hint_y: None
-            height: dp(50)
-            cursor_color: 1,1,1,1
+            height: dp(48)
+            padding: [dp(10), dp(10)]
+            canvas.before:
+                Color:
+                    rgba: Theme.SURFACE_INPUT
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(10)]
+                Color:
+                    rgba: Theme.BORDER_MEDIUM
+                Line:
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+                    width: dp(1)
+
         BoxLayout:
             spacing: dp(10)
             size_hint_y: None
-            height: dp(50)
+            height: dp(42)
+
             Button:
                 text: "Cancel"
-                background_color: 0,0,0,0
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
                 on_release: root.dismiss()
                 canvas.before:
                     Color:
-                        rgba: 1,1,1,0.1
+                        rgba: Theme.SURFACE_SECONDARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(10)]
+
             Button:
-                text: "[b]Verify[/b]"
+                text: "[b]Verify Code[/b]"
                 markup: True
-                background_color: 0,0,0,0
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
                 on_release: root.verify_otp(otp_input.text)
                 canvas.before:
                     Color:
-                        rgba: 0.4, 0.31, 0.85, 1
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(10)]
 
-# -------------------------------
-# COMPONENT: New Password Input
-# -------------------------------
 <NewPasswordModal>:
-    size_hint: 0.85, 0.45
+    size_hint: None, None
+    width: min(app.root.width * 0.90, dp(420)) if app.root else dp(320)
+    height: dp(310)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
     auto_dismiss: False
+
     BoxLayout:
         orientation: 'vertical'
         padding: dp(20)
-        spacing: dp(15)
+        spacing: dp(12)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_MEDIUM
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         Label:
             text: '[b]Set New Password[/b]'
             markup: True
-            font_size: sp(18)
+            font_size: sp(17)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
-            height: dp(30)
+            height: dp(24)
+
         FormInput:
             id: new_pwd
             title: "New Password"
-            hint: "Enter new password"
+            hint: "Enter at least 8 characters"
+
         FormInput:
             id: confirm_pwd
             title: "Confirm Password"
-            hint: "Re-type password"
-        PrimaryButton:
-            text: "Reset Password"
-            on_release: root.change_password(new_pwd.ids.internal_input.text, confirm_pwd.ids.internal_input.text)
+            hint: "Re-enter new password"
 
+        BoxLayout:
+            spacing: dp(10)
+            size_hint_y: None
+            height: dp(42)
 
-# ==========================================
-# DOMAIN: PROFILES & LISTINGS MODALS
-# ==========================================
+            Button:
+                text: "Cancel"
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
+                on_release: root.dismiss()
+                canvas.before:
+                    Color:
+                        rgba: Theme.SURFACE_SECONDARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
 
-# -------------------------------
-# COMPONENT: Public Profile Card
-# -------------------------------
+            Button:
+                text: "[b]Save Password[/b]"
+                markup: True
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.change_password(new_pwd.ids.internal_input.text, confirm_pwd.ids.internal_input.text)
+                canvas.before:
+                    Color:
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Public Profile Modal (View Target Student's Listings)
+# -----------------------------------------------------------------------------
 <PublicProfileModal>:
-    size_hint: 0.9, 0.85
-    background: '' 
-    background_color: 0, 0, 0, 0     
+    size_hint: None, None
+    width: min(app.root.width * 0.94, dp(500)) if app.root else dp(340)
+    height: min(app.root.height * 0.88, dp(600)) if app.root else dp(480)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+
     BoxLayout:
         orientation: 'vertical'
-        padding: dp(20)
-        spacing: dp(15)
+        padding: dp(18)
+        spacing: dp(14)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1  
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
+        # Profile Header
         BoxLayout:
             size_hint_y: None
-            height: dp(80)
-            spacing: dp(15)
+            height: dp(64)
+            spacing: dp(14)
             FloatLayout:
-                size_hint_x: None
-                width: dp(60)
+                size_hint: None, None
+                size: dp(56), dp(56)
+                pos_hint: {'center_y': 0.5}
                 canvas.before:
                     Color:
-                        rgba: 0.43, 0.33, 0.85, 1
+                        rgba: Theme.SURFACE_SECONDARY
                     Ellipse:
-                        pos: [self.center_x - dp(30), self.center_y - dp(30)]
-                        size: dp(60), dp(60)
+                        pos: self.pos
+                        size: self.size
                 Label:
                     text: f'[b]{root.initial}[/b]'
                     markup: True
                     font_size: sp(20)
+                    color: Theme.PRIMARY_LIGHT
                     pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
             BoxLayout:
                 orientation: 'vertical'
-                padding: [0, dp(10), 0, dp(10)]
+                pos_hint: {'center_y': 0.5}
+                spacing: dp(2)
                 Label:
                     id: profile_name
-                    text: 'Loading...'
+                    text: 'Student Profile'
                     markup: True
-                    font_size: sp(18)
+                    font_size: sp(16)
+                    color: Theme.TEXT_PRIMARY
                     text_size: self.size
                     halign: 'left'
-                    valign: 'bottom'
+                    valign: 'middle'
+                    shorten: True
                 Label:
                     id: profile_stats
-                    text: '  -- Rating   -- Active Listings'
-                    color: 0.6, 0.6, 0.6, 1
-                    font_size: sp(13)
+                    text: 'Loading listings...'
+                    color: Theme.TEXT_MUTED
+                    font_size: sp(12)
                     text_size: self.size
                     halign: 'left'
-                    valign: 'top'
+                    valign: 'middle'
+
+            Button:
+                text: '✕'
+                font_size: sp(16)
+                size_hint: None, None
+                size: dp(32), dp(32)
+                pos_hint: {'center_y': 0.5}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: root.dismiss()
+
+        # Divider
         Widget:
             size_hint_y: None
             height: dp(1)
             canvas.before:
                 Color:
-                    rgba: 1, 1, 1, 0.1
+                    rgba: Theme.BORDER_SUBTLE
                 Rectangle:
                     pos: self.pos
                     size: self.size
+
         Label:
             text: '[b]Active Listings[/b]'
             markup: True
             size_hint_y: None
-            height: dp(30)
-            font_size: sp(16)
+            height: dp(22)
+            font_size: sp(14)
+            color: Theme.TEXT_SECONDARY
             text_size: self.size
             halign: 'left'
-            valign: 'middle'
+
         ScrollView:
             do_scroll: False, True
-            bar_width: 0
+            bar_width: dp(3)
             BoxLayout:
                 id: active_listings
                 orientation: 'vertical'
@@ -391,279 +549,505 @@
                 height: self.minimum_height
                 spacing: dp(10)
 
-# -------------------------------
-# COMPONENT: Product Details View
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Product Details Modal (Fully Responsive with Internal Scroll)
+# -----------------------------------------------------------------------------
 <ProductDetailsModal>:
-    size_hint: 0.85, 0.65
-    background_color: 0, 0, 0, 0.6
-    background: '' 
+    size_hint: None, None
+    width: min(app.root.width * 0.94, dp(480)) if app.root else dp(340)
+    height: min(app.root.height * 0.90, dp(620)) if app.root else dp(500)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+
     BoxLayout:
         orientation: 'vertical'
-        padding: dp(20)
-        spacing: dp(15)
+        padding: dp(18)
+        spacing: dp(12)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
+        # Header with Title and Close Button
         BoxLayout:
             size_hint_y: None
-            height: dp(60)
-            orientation: 'vertical'
+            height: dp(32)
             Label:
-                text: f'[b]{root.title}[/b]'
+                text: '[b]Item Details[/b]'
                 markup: True
-                font_size: sp(18)
+                font_size: sp(16)
+                color: Theme.TEXT_PRIMARY
                 text_size: self.size
                 halign: 'left'
-                valign: 'bottom'
-            Label:
-                text: f'[color=#6b59e0]₱{root.price:,.2f}[/color]   Condition: {root.condition}'
-                markup: True
-                font_size: sp(14)
-                color: 0.6, 0.6, 0.6, 1
-                text_size: self.size
-                halign: 'left'
-                valign: 'top'
+                valign: 'middle'
+            Button:
+                text: '✕'
+                font_size: sp(16)
+                size_hint: None, None
+                size: dp(32), dp(32)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: root.dismiss()
+
+        # Scrollable Content Body
         ScrollView:
             do_scroll: False, True
             bar_width: dp(4)
-            Label:
-                text: root.description
-                size_hint_y: None
-                height: self.texture_size[1]
-                text_size: self.width, None
-                font_size: sp(14)
-                color: 0.8, 0.8, 0.8, 1
-                halign: 'left'
-                valign: 'top'
-        BoxLayout:
-            size_hint_y: None
-            height: dp(50)
-            spacing: dp(10)
-            canvas.before:
-                Color:
-                    rgba: 1, 1, 1, 0.05
-                RoundedRectangle:
-                    pos: self.pos
-                    size: self.size
-                    radius: [dp(10)]
-            FloatLayout:
-                size_hint_x: None
-                width: dp(50)
-                canvas.before:
-                    Color:
-                        rgba: 0.43, 0.33, 0.85, 1
-                    Ellipse:
-                        pos: [self.center_x - dp(17.5), self.center_y - dp(17.5)]
-                        size: dp(35), dp(35)
-                Label:
-                    text: f'[b]{root.initial}[/b]'
-                    markup: True
-                    font_size: sp(14)
             BoxLayout:
                 orientation: 'vertical'
-                padding: [0, dp(8), 0, dp(8)]
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+
+                # Title & Price Banner
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: dp(60)
+                    spacing: dp(2)
+                    Label:
+                        text: f'[b]{root.title}[/b]'
+                        markup: True
+                        font_size: sp(17)
+                        color: Theme.TEXT_PRIMARY
+                        size_hint_y: None
+                        height: dp(28)
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+                    BoxLayout:
+                        size_hint_y: None
+                        height: dp(24)
+                        spacing: dp(8)
+                        Label:
+                            text: f'[b]₱{root.price:,.2f}[/b]'
+                            markup: True
+                            font_size: sp(16)
+                            color: Theme.PRIMARY_LIGHT
+                            size_hint_x: None
+                            width: self.texture_size[0]
+                        Label:
+                            text: f'•  Condition: {root.condition}'
+                            font_size: sp(12)
+                            color: Theme.TEXT_MUTED
+                            text_size: self.size
+                            halign: 'left'
+                            valign: 'middle'
+
+                # Escrow Protection Notice
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(36)
+                    padding: [dp(10), dp(6)]
+                    spacing: dp(8)
+                    canvas.before:
+                        Color:
+                            rgba: Theme.SUCCESS_BG
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(8)]
+                    Image:
+                        source: 'assets/green_shield.png'
+                        size_hint: None, None
+                        size: dp(16), dp(16)
+                        pos_hint: {'center_y': 0.5}
+                    Label:
+                        text: 'Escrow Protected: Funds safely held until delivery'
+                        font_size: sp(11)
+                        color: Theme.SUCCESS
+                        bold: True
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+
+                # Description Section
                 Label:
-                    text: f'[b]{root.fullname}[/b]'
+                    text: '[b]Description[/b]'
                     markup: True
-                    font_size: sp(14)
+                    font_size: sp(13)
+                    color: Theme.TEXT_SECONDARY
+                    size_hint_y: None
+                    height: dp(20)
                     text_size: self.size
                     halign: 'left'
+
                 Label:
-                    text: 'Online Now'
-                    color: 0.16, 0.67, 0.38, 1
-                    font_size: sp(11)
-                    text_size: self.size
+                    text: root.description
+                    size_hint_y: None
+                    height: max(self.texture_size[1], dp(40))
+                    text_size: self.width, None
+                    font_size: sp(13)
+                    color: Theme.TEXT_MUTED
                     halign: 'left'
+                    valign: 'top'
+
+                # Seller Profile Preview Card
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(54)
+                    padding: dp(10)
+                    spacing: dp(12)
+                    canvas.before:
+                        Color:
+                            rgba: Theme.SURFACE_SECONDARY
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(10)]
+                    FloatLayout:
+                        size_hint: None, None
+                        size: dp(36), dp(36)
+                        pos_hint: {'center_y': 0.5}
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_GLOW
+                            Ellipse:
+                                pos: self.pos
+                                size: self.size
+                        Label:
+                            text: f'[b]{root.initial}[/b]'
+                            markup: True
+                            font_size: sp(14)
+                            color: Theme.PRIMARY_LIGHT
+                            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+                    BoxLayout:
+                        orientation: 'vertical'
+                        pos_hint: {'center_y': 0.5}
+                        Label:
+                            text: f'[b]{root.fullname}[/b]'
+                            markup: True
+                            font_size: sp(13)
+                            color: Theme.TEXT_PRIMARY
+                            text_size: self.size
+                            halign: 'left'
+                        Label:
+                            text: 'Verified Campus Seller'
+                            color: Theme.SUCCESS
+                            font_size: sp(11)
+                            text_size: self.size
+                            halign: 'left'
+
+        # Action Buttons (Fixed Bottom Bar)
         BoxLayout:
             size_hint_y: None
-            height: dp(45)
+            height: dp(44)
             spacing: dp(10)
-            ToggleButton:
+
+            Button:
                 text: 'View Profile'
-                size_hint_x: 0.4
-                font_size: sp(13)
-                background_color: 0,0,0,0
-                color: (1, 0.3, 0.3, 1) if self.state == 'down' else (1, 1, 1, 0.5)
+                font_size: sp(12)
+                size_hint_x: 0.32
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
                 on_release: root.view_profile()
                 canvas.before:
                     Color:
-                        rgba: (1, 0.3, 0.3, 0.2) if self.state == 'down' else (1, 1, 1, 0.1)
+                        rgba: Theme.SURFACE_SECONDARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(10)]
+                    Color:
+                        rgba: Theme.BORDER_SUBTLE
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+                        width: dp(1)
+
             Button:
-                text: '[b]Chat Now[/b]'
-                markup: True
-                size_hint_x: 0.6
-                font_size: sp(14)
-                background_color: 0,0,0,0
+                text: 'Message'
+                font_size: sp(12)
+                size_hint_x: 0.32
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_PRIMARY
                 on_release: root.go_to_chat()
                 canvas.before:
                     Color:
-                        rgba: 0.43, 0.33, 0.85, 1
+                        rgba: Theme.SURFACE_HOVER
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(10)]
-        Button:
+
+            Button:
+                text: '[b]Buy Now[/b]'
+                markup: True
+                font_size: sp(13)
+                size_hint_x: 0.36
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.buy_item()
+                canvas.before:
+                    Color:
+                        rgba: Theme.SUCCESS
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Service Details Modal
+# -----------------------------------------------------------------------------
+<ServiceDetailsModal@ModalView>:
+    size_hint: None, None
+    width: min(app.root.width * 0.94, dp(480)) if app.root else dp(340)
+    height: min(app.root.height * 0.88, dp(580)) if app.root else dp(460)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(18)
+        spacing: dp(12)
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
+        # Header
+        BoxLayout:
             size_hint_y: None
-            height: dp(45)
-            text: 'Buy Securely via Escrow'
-            font_size: sp(14)
-            bold: True
-            color: 1, 1, 1, 1
-            background_color: 0,0,0,0
-            on_release: root.buy_item()
+            height: dp(32)
+            Label:
+                text: '[b]Service Information[/b]'
+                markup: True
+                font_size: sp(16)
+                color: Theme.TEXT_PRIMARY
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+            Button:
+                text: '✕'
+                font_size: sp(16)
+                size_hint: None, None
+                size: dp(32), dp(32)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: root.dismiss()
+
+        ScrollView:
+            do_scroll: False, True
+            bar_width: dp(4)
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(12)
+
+                Label:
+                    text: f"[b]{root.title}[/b]"
+                    markup: True
+                    font_size: sp(17)
+                    color: Theme.TEXT_PRIMARY
+                    size_hint_y: None
+                    height: dp(26)
+                    text_size: self.size
+                    halign: 'left'
+
+                Label:
+                    text: f"Offered by {root.fullname}"
+                    color: Theme.TEXT_MUTED
+                    font_size: sp(12)
+                    size_hint_y: None
+                    height: dp(18)
+                    text_size: self.size
+                    halign: 'left'
+
+                Label:
+                    text: '[b]Description[/b]'
+                    markup: True
+                    font_size: sp(13)
+                    color: Theme.TEXT_SECONDARY
+                    size_hint_y: None
+                    height: dp(20)
+                    text_size: self.size
+                    halign: 'left'
+
+                Label:
+                    text: root.description
+                    size_hint_y: None
+                    height: max(self.texture_size[1], dp(40))
+                    text_size: self.width, None
+                    font_size: sp(13)
+                    color: Theme.TEXT_MUTED
+                    halign: 'left'
+                    valign: 'top'
+
+        # Bottom Rate & Book Action
+        BoxLayout:
+            size_hint_y: None
+            height: dp(46)
+            spacing: dp(14)
+            Label:
+                text: f"[b]₱{root.price:,.2f}[/b][size=12sp] /{root.rate_type}[/size]"
+                markup: True
+                font_size: sp(18)
+                color: Theme.PRIMARY_LIGHT
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+
+            Button:
+                text: '[b]Book Session[/b]'
+                markup: True
+                font_size: sp(13)
+                size_hint_x: None
+                width: dp(140)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.subscribe_service()
+                canvas.before:
+                    Color:
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Booking Calendar Scheduler
+# -----------------------------------------------------------------------------
+<BookingCalendarModal@ModalView>:
+    size_hint: None, None
+    width: min(app.root.width * 0.90, dp(420)) if app.root else dp(320)
+    height: min(app.root.height * 0.85, dp(480)) if app.root else dp(380)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(18)
+        spacing: dp(12)
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
+        BoxLayout:
+            size_hint_y: None
+            height: dp(28)
+            Label:
+                text: '[b]Select Session Date[/b]'
+                markup: True
+                font_size: sp(16)
+                color: Theme.TEXT_PRIMARY
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+            Button:
+                text: '✕'
+                font_size: sp(15)
+                size_hint: None, None
+                size: dp(28), dp(28)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: root.dismiss()
+
+        GridLayout:
+            id: calendar_grid
+            cols: 7
+            spacing: dp(4)
+            size_hint_y: 1
+
+        Button:
+            text: "[b]Confirm Booking[/b]"
+            markup: True
+            font_size: sp(13)
+            size_hint_y: None
+            height: dp(44)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY
+            on_release: root.confirm_booking()
             canvas.before:
                 Color:
-                    rgba: 0.16, 0.67, 0.38, 1 
+                    rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
                     radius: [dp(10)]
 
-# -------------------------------
-# COMPONENT: Service Details View
-# -------------------------------
-<ServiceDetailsModal@ModalView>:
-    size_hint: 0.9, 0.7
-    BoxLayout:
-        orientation: 'vertical'
-        padding: dp(20)
-        spacing: dp(15)
-        canvas.before:
-            Color:
-                rgba: 0.11, 0.12, 0.16, 1
-            RoundedRectangle:
-                pos: self.pos
-                size: self.size
-                radius: [dp(20)]
-        Label:
-            text: f"[b]{root.title}[/b]"
-            markup: True
-            font_size: sp(22)
-            size_hint_y: None
-            height: dp(30)
-            text_size: self.size
-            halign: 'left'
-        Label:
-            text: f"By {root.fullname}"
-            color: 0.6, 0.6, 0.6, 1
-            size_hint_y: None
-            height: dp(20)
-            text_size: self.size
-            halign: 'left'
-        ScrollView:
-            Label:
-                text: root.description
-                text_size: self.width, None
-                size_hint_y: None
-                height: self.texture_size[1]
-                halign: 'left'
-                valign: 'top'
-        FloatLayout:
-            size_hint_y: None
-            height: dp(50)
-            Label:
-                text: f"[b]₱{root.price:,.0f}[/b][size=14sp]/{root.rate_type}[/size]"
-                markup: True
-                font_size: sp(20)
-                color: 0.6, 0.25, 0.95, 1
-                pos_hint: {'x': 0, 'center_y': 0.5}
-
-
-# ==========================================
-# DOMAIN: TRANSACTIONS & ACTIONS
-# ==========================================
-
-# -------------------------------
-# COMPONENT: Booking Scheduler
-# -------------------------------
-<BookingCalendarModal@ModalView>:
-    size_hint: 0.85, 0.6
-    BoxLayout:
-        orientation: 'vertical'
-        padding: dp(20)
-        spacing: dp(15)
-        canvas.before:
-            Color:
-                rgba: 0.11, 0.12, 0.16, 1
-            RoundedRectangle:
-                pos: self.pos
-                size: self.size
-                radius: [dp(20)]
-        Label:
-            text: '[b]Select a Schedule[/b]'
-            markup: True
-            font_size: sp(18)
-            size_hint_y: 0.15
-        GridLayout:
-            id: calendar_grid
-            cols: 7
-            spacing: dp(5)
-            size_hint_y: 0.7
-        PrimaryButton:
-            text: "[b]Confirm Booking[/b]"
-            size_hint_y: None
-            height: dp(50)
-            on_release: root.confirm_booking()
-
-# -------------------------------
-# COMPONENT: Review & Ratings
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Transaction Review & Rating Modal
+# -----------------------------------------------------------------------------
 <StarButton@ButtonBehavior+Image>:
     rating_index: 1
     current_rating: 0
     source: 'assets/star.png' if self.current_rating >= self.rating_index else 'assets/star-hallow.png'
     size_hint: None, None
-    size: dp(40), dp(40)
-    opacity: 0.7 if self.state == 'down' else 1.0
+    size: dp(36), dp(36)
+    color: Theme.WARNING if self.current_rating >= self.rating_index else Theme.TEXT_DISABLED
 
 <ReviewModal>:
-    size_hint: 0.85, None
-    height: dp(370) 
-    background: '' 
-    background_color: 0, 0, 0, 0 
+    size_hint: None, None
+    width: min(app.root.width * 0.90, dp(440)) if app.root else dp(320)
+    height: dp(360)
+    background: ''
+    background_color: Theme.SURFACE_OVERLAY
+
     BoxLayout:
         orientation: 'vertical'
-        padding: dp(25)
-        spacing: dp(20)
+        padding: dp(20)
+        spacing: dp(14)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1  
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         Label:
-            text: '[b]Rate your transaction[/b]'
+            text: '[b]Rate Transaction[/b]'
             markup: True
-            font_size: sp(22)
+            font_size: sp(18)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
-            height: dp(30)
-            text_size: self.size
+            height: dp(26)
             halign: 'center'
-            valign: 'middle'
+
         Label:
-            text: f'How was your experience with what you purchased from [color=#6b59e0]{root.seller_name}[/color]?'
+            text: f'Rate your experience with [color=#8C7BF2]{root.seller_name}[/color]:'
             markup: True
-            color: 0.7, 0.7, 0.7, 1
-            font_size: sp(14)
+            color: Theme.TEXT_SECONDARY
+            font_size: sp(13)
             size_hint_y: None
-            text_size: self.width, None       
-            height: self.texture_size[1]      
+            height: dp(20)
             halign: 'center'
-            valign: 'top'
+
+        # Star Rating Selector
         BoxLayout:
             size_hint_y: None
-            height: dp(50)
-            spacing: dp(15)
+            height: dp(44)
+            spacing: dp(12)
             pos_hint: {'center_x': 0.5}
             size_hint_x: None
             width: self.minimum_width
@@ -687,189 +1071,269 @@
                 rating_index: 5
                 current_rating: root.current_rating
                 on_release: root.current_rating = 5
+
         TextInput:
             id: review_comment
-            hint_text: 'Leave a comment (optional)...'
+            hint_text: 'Share your feedback (optional)...'
+            hint_text_color: Theme.TEXT_DISABLED
             background_color: 0, 0, 0, 0
-            foreground_color: 1, 1, 1, 1
-            hint_text_color: 1, 1, 1, 0.3
-            cursor_color: 0.42, 0.35, 0.88, 1
-            padding: [dp(15), dp(15)]
+            foreground_color: Theme.TEXT_PRIMARY
+            cursor_color: Theme.PRIMARY_LIGHT
+            padding: [dp(12), dp(10)]
+            size_hint_y: 1
             canvas.before:
                 Color:
-                    rgba: 1, 1, 1, 0.05
+                    rgba: Theme.SURFACE_INPUT
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
-                    radius: [dp(12)]
+                    radius: [dp(10)]
                 Color:
-                    rgba: 1, 1, 1, 0.2
+                    rgba: Theme.BORDER_MEDIUM
                 Line:
-                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
                     width: dp(1)
-        Button:
-            text: '[b]Submit Review[/b]'
-            markup: True
-            size_hint_y: None
-            height: dp(50)
-            background_color: 0,0,0,0
-            canvas.before:
-                Color:
-                    rgba: (0.42, 0.35, 0.88, 1) if self.state == 'normal' else (0.3, 0.25, 0.7, 1)
-                RoundedRectangle:
-                    size: self.size
-                    pos: self.pos
-                    radius: [dp(25)]
-            on_release: root.submit()
 
-# -------------------------------
-# COMPONENT: Edit Profile Modal
-# -------------------------------
+        BoxLayout:
+            size_hint_y: None
+            height: dp(42)
+            spacing: dp(10)
+
+            Button:
+                text: 'Cancel'
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
+                on_release: root.dismiss()
+                canvas.before:
+                    Color:
+                        rgba: Theme.SURFACE_SECONDARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+            Button:
+                text: '[b]Submit[/b]'
+                markup: True
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.submit()
+                canvas.before:
+                    Color:
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Edit Profile Modal (Fully Responsive Scrollable Form)
+# -----------------------------------------------------------------------------
 <EditProfileModal>:
+    size_hint: None, None
+    width: min(app.root.width * 0.94, dp(480)) if app.root else dp(340)
+    height: min(app.root.height * 0.92, dp(640)) if app.root else dp(520)
     background: ''
-    background_color: 0, 0, 0, 0.7
-    size_hint: 0.92, 0.88
-    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+    background_color: Theme.SURFACE_OVERLAY
     auto_dismiss: False
+
     BoxLayout:
         id: modal_layout
         orientation: 'vertical'
-        padding: dp(20)
+        padding: dp(18)
         spacing: dp(10)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1
+                rgba: Theme.SURFACE_PRIMARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(20)]
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
+        # Modal Header
         BoxLayout:
-            orientation: 'vertical'
             size_hint_y: None
-            height: dp(130)
-            spacing: dp(5)
-            FloatLayout:
-                size_hint: None, None
-                size: dp(70), dp(70)
-                pos_hint: {'center_x': 0.5}
-                canvas.before:
-                    Color:
-                        rgba: 0.12, 0.13, 0.20, 1
-                    Ellipse:
-                        pos: self.pos
-                        size: self.size
-                Label:
-                    id: modal_initial_label
-                    text: '[b]-[/b]'
-                    markup: True
-                    font_size: sp(26)
-                    color: 0.43, 0.33, 0.85, 1
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            height: dp(32)
             Label:
-                id: modal_display_name_label
-                text: '[b]Loading...[/b]'
+                text: '[b]Edit Profile[/b]'
                 markup: True
-                font_size: sp(18)
-                size_hint_y: None
-                height: dp(25)
+                font_size: sp(16)
+                color: Theme.TEXT_PRIMARY
+                text_size: self.size
+                halign: 'left'
+                valign: 'middle'
+            Button:
+                text: '✕'
+                font_size: sp(16)
+                size_hint: None, None
+                size: dp(32), dp(32)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: root.dismiss()
+
+        # Responsive Scrollable Form Body
         ScrollView:
             do_scroll: False, True
-            bar_width: 0
-            scroll_timeout: 250
-            scroll_distance: dp(20)
+            bar_width: dp(4)
+            scroll_distance: dp(15)
+
             BoxLayout:
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
-                spacing: dp(15)
-                padding: [0, dp(10), 0, dp(20)] 
+                spacing: dp(10)
+                padding: [0, dp(4), 0, dp(12)]
 
+                # Compact Avatar & Name Display
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(54)
+                    spacing: dp(12)
+                    FloatLayout:
+                        size_hint: None, None
+                        size: dp(48), dp(48)
+                        pos_hint: {'center_y': 0.5}
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_GLOW
+                            Ellipse:
+                                pos: self.pos
+                                size: self.size
+                        Label:
+                            id: modal_initial_label
+                            text: '[b]-[/b]'
+                            markup: True
+                            font_size: sp(18)
+                            color: Theme.PRIMARY_LIGHT
+                            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+                    BoxLayout:
+                        orientation: 'vertical'
+                        pos_hint: {'center_y': 0.5}
+                        Label:
+                            id: modal_display_name_label
+                            text: '[b]Student[/b]'
+                            markup: True
+                            font_size: sp(15)
+                            color: Theme.TEXT_PRIMARY
+                            text_size: self.size
+                            halign: 'left'
+                        Label:
+                            text: 'Update your campus profile information'
+                            font_size: sp(11)
+                            color: Theme.TEXT_MUTED
+                            text_size: self.size
+                            halign: 'left'
+
+                # Form Inputs
                 FormInput:
                     id: name_input
                     title: 'Full Name'
-                    hint: 'Change your display name'
+                    hint: 'Your official complete name'
+
                 FormInput:
                     id: role_input
-                    title: 'Role'
-                    hint: 'Student or Teacher'
+                    title: 'University Role / Major'
+                    hint: 'e.g. BS Computer Science (3rd Year)'
+
                 FormInput:
                     id: age_input
                     title: 'Age'
                     hint: 'e.g. 21'
+
                 FormInput:
                     id: birthday_input
                     title: 'Birthday'
                     hint: 'YYYY-MM-DD or Month Day'
+
+                # Location Input with GPS Auto-Detect Button
                 BoxLayout:
                     size_hint_y: None
-                    height: dp(80)
-                    spacing: dp(10)
+                    height: dp(72)
+                    spacing: dp(8)
                     FormInput:
                         id: location_input
-                        title: 'Location'
-                        hint: 'Campus Dorm B, Room 204'
+                        title: 'Location / Campus'
+                        hint: 'Campus Dormitory or College'
                         size_hint_x: 0.8
                     BoxLayout:
                         orientation: 'vertical'
                         size_hint_x: 0.2
                         Label:
                             size_hint_y: None
-                            height: dp(28)
+                            height: dp(20)
                         Button:
-                            text: ''
-                            background_color: 0,0,0,0
+                            background_color: 0, 0, 0, 0
                             on_release: root.auto_locate()
                             canvas.before:
                                 Color:
-                                    rgba: 0.15, 0.16, 0.22, 1
+                                    rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_SECONDARY
                                 RoundedRectangle:
                                     pos: self.pos
                                     size: self.size
                                     radius: [dp(8)]
                                 Color:
-                                    rgba: 0.43, 0.33, 0.85, 1
+                                    rgba: Theme.BORDER_MEDIUM
                                 Line:
                                     rounded_rectangle: [self.x, self.y, self.width, self.height, dp(8)]
                                     width: dp(1)
                             Image:
-                                size: self.parent.size
                                 source: 'assets/location.png'
                                 size_hint: None, None
-                                size: dp(24), dp(24)
+                                size: dp(20), dp(20)
                                 center_x: self.parent.center_x
                                 center_y: self.parent.center_y
+                                color: Theme.PRIMARY_LIGHT
+
                 FormInput:
                     id: password_input
-                    title: 'New Password'
+                    title: 'New Password (Optional)'
                     hint: 'Leave blank to keep current'
+
                 FormInput:
                     id: confirm_password_input
-                    title: 'Confirm Password'
-                    hint: 'Re-type new password'
+                    title: 'Confirm New Password'
+                    hint: 'Re-enter new password'
+
+        # Fixed Bottom Action Bar
         BoxLayout:
             size_hint_y: None
-            height: dp(120)
-            orientation: 'vertical'
+            height: dp(44)
             spacing: dp(10)
-            PrimaryButton:
-                text: '[b]Save Changes[/b]'
-                on_release: root.save_profile()
+
             Button:
-                text: '[b]Cancel[/b]'
-                markup: True
-                size_hint_y: None
-                height: dp(55)
-                background_color: 0,0,0,0
+                text: 'Cancel'
+                font_size: sp(13)
+                size_hint_x: 0.4
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
+                on_release: root.dismiss()
                 canvas.before:
                     Color:
-                        rgba: 0.15, 0.16, 0.22, 1
+                        rgba: Theme.SURFACE_SECONDARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
-                        radius: [dp(27)]
+                        radius: [dp(10)]
+
+            Button:
+                text: '[b]Save Changes[/b]'
+                markup: True
+                font_size: sp(13)
+                size_hint_x: 0.6
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.save_profile()
+                canvas.before:
                     Color:
-                        rgba: 0.3, 0.3, 0.3, 1
-                    Line:
-                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(27)]
-                        width: dp(1)
-                on_release: root.dismiss()
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
