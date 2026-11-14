@@ -463,13 +463,10 @@
 # -----------------------------------------------------------------------------
 # COMPONENT: Reusable Empty State Display
 # -----------------------------------------------------------------------------
-<EmptyStateWidget@BoxLayout>:
-    icon_source: 'assets/notes_normal.png'
-    headline: 'No items found'
-    subtext: 'Try adjusting your search filters or check back later.'
+<EmptyStateWidget>:
     orientation: 'vertical'
     size_hint_y: None
-    height: dp(180)
+    height: dp(180) if not root.action_text else dp(220)
     spacing: dp(10)
     padding: dp(20)
     pos_hint: {'center_x': 0.5}
@@ -492,7 +489,7 @@
         text_size: self.size
 
     Label:
-        text: root.subtext
+        text: root.subheadline
         font_size: sp(12)
         color: Theme.TEXT_MUTED
         size_hint_y: None
@@ -500,6 +497,26 @@
         halign: 'center'
         valign: 'top'
         text_size: self.width, None
+
+    Button:
+        text: f"[b]{root.action_text}[/b]"
+        markup: True
+        font_size: sp(12)
+        opacity: 1 if root.action_text else 0
+        disabled: not bool(root.action_text)
+        size_hint: None, None
+        size: (dp(200), dp(36)) if root.action_text else (dp(0), dp(0))
+        pos_hint: {'center_x': 0.5}
+        background_color: 0, 0, 0, 0
+        color: Theme.TEXT_ON_PRIMARY
+        on_release: root.trigger_action()
+        canvas.before:
+            Color:
+                rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(18)]
 
 # -----------------------------------------------------------------------------
 # COMPONENT: Reusable Profile & Settings Rows
