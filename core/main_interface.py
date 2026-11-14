@@ -28,6 +28,7 @@ from kivy.properties import BooleanProperty, StringProperty, NumericProperty, Co
 
 # --- Internal API Bridge ---
 from core import request_http as request
+from core.theme import Theme
 
 # ==========================================
 # DOMAIN: CORE CONFIG & CACHING
@@ -36,11 +37,11 @@ from core import request_http as request
 # -------------------------------
 # SETUP: Builder Initialization
 # -------------------------------
-Builder.load_file('design/modal_interface.kv')
-Builder.load_file('design/main_system.kv')
-Builder.load_file('design/start_system.kv')
-Builder.load_file('design/dynamic_box.kv') 
 Builder.load_file('design/animations.kv') 
+Builder.load_file('design/dynamic_box.kv') 
+Builder.load_file('design/modal_interface.kv')
+Builder.load_file('design/start_system.kv')
+Builder.load_file('design/main_system.kv') 
 
 IS_OFFLINE_MODE = False
 CACHE_FILE = "scholarbridge_offline_data.json"
@@ -352,29 +353,34 @@ class BookingCalendarModal(ModalView):
         
         days = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
         for day in days:
-            grid.add_widget(Label(text=f'[b]{day}[/b]', markup=True, color=(0.5, 0.5, 0.5, 1)))
+            grid.add_widget(Label(text=f'[b]{day}[/b]', markup=True, color=(0.60, 0.63, 0.75, 1)))
             
         for _ in range(offset): 
             grid.add_widget(Label(text=''))
             
         days_in_month = calendar.monthrange(now.year, now.month)[1]
         for i in range(1, days_in_month + 1):
+            is_past = (i < now.day)
             btn = ToggleButton(
                 text=str(i),
                 group='dates',
                 background_normal='',
                 background_down='',
-                background_color=(0.15, 0.16, 0.22, 1)
+                disabled=is_past,
+                color=(0.35, 0.38, 0.50, 1) if is_past else (0.95, 0.96, 0.98, 1),
+                background_color=(0.10, 0.11, 0.16, 0.5) if is_past else (0.15, 0.16, 0.23, 1)
             )
             btn.bind(state=self.on_date_select)
             grid.add_widget(btn)
             
     def on_date_select(self, instance, value):
         if value == 'down':
-            instance.background_color = (0.42, 0.35, 0.88, 1) 
+            instance.background_color = (0.38, 0.40, 0.95, 1) 
+            instance.color = (1, 1, 1, 1)
             self.selected_date = int(instance.text)
         else:
-            instance.background_color = (0.15, 0.16, 0.22, 1)
+            instance.background_color = (0.15, 0.16, 0.23, 1)
+            instance.color = (0.95, 0.96, 0.98, 1)
 
     def confirm_booking(self):
         if self.selected_date == 0:
@@ -675,10 +681,16 @@ class DynamicProduct(ButtonBehavior, BoxLayout):
     product_type = StringProperty('N.A')
     description = StringProperty('No description provided.')
     review = NumericProperty(0)
+    is_favorited = BooleanProperty(False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.description = kwargs.get('description', 'This seller has not provided a description for this listing.')
+
+    def toggle_favorite(self):
+        self.is_favorited = not self.is_favorited
+        status = "saved to favorites" if self.is_favorited else "removed from favorites"
+        print(f"Product '{self.title}' {status}.")
 
     def on_press(self):
         anim = Animation(opacity=0.5, duration=0.05)
@@ -882,7 +894,6 @@ class MainInterface(Screen):
         if tab_name == 'dashboard':
             label1.text = '[b]DASHBOARD[/b]'
             label2.text = 'your activity overview'
-            sm.get_screen('dashboard').children[0].load_stats()
             dashboard_widget = sm.get_screen('dashboard').children[0]
             dashboard_widget.load_stats()
             dashboard_widget.load_recent_activity()
@@ -903,6 +914,32 @@ class MainInterface(Screen):
             info_screen = sm.get_screen('info').children[0]
             info_screen.load_user_stats()
             info_screen.ids.screenmanager.current = 'menu'
+
+    def navigate_to_sub(self, sub_name, title, subtitle):
+        sm = self.ids.screenmanager
+        sm.current = 'info'
+        info_screen = sm.get_screen('info').children[0]
+        if hasattr(info_screen.ids, 'screenmanager'):
+            info_screen.ids.screenmanager.transition.direction = 'left'
+            info_screen.ids.screenmanager.current = sub_name
+        self.ids.label1.text = title
+        self.ids.label2.text = subtitle
+        self.ids.back_btn.opacity = 1
+        self.ids.back_btn.disabled = False
+        self.toggle_footer(False)
+
+    def go_back_to_menu(self):
+        sm = self.ids.screenmanager
+        sm.current = 'info'
+        info_screen = sm.get_screen('info').children[0]
+        if hasattr(info_screen.ids, 'screenmanager'):
+            info_screen.ids.screenmanager.transition.direction = 'right'
+            info_screen.ids.screenmanager.current = 'menu'
+        self.ids.label1.text = '[b]MENU[/b]'
+        self.ids.label2.text = 'manage your account'
+        self.ids.back_btn.opacity = 0
+        self.ids.back_btn.disabled = True
+        self.toggle_footer(True)
 
 # -------------------------------
 # SCREEN: Authentication
@@ -1256,6 +1293,19 @@ class Product(Widget):
             except Exception as e:
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt product card because: {e}")
 
+        if len(container.children) == 0:
+            empty = Factory.EmptyStateWidget()
+            empty.headline = "No Products Found"
+            empty.subheadline = f"No listings match '{search_text}' in '{self.current_category}'." if search_text else f"No products currently available in {self.current_category}."
+            empty.action_text = "Reset Search & Filters"
+            empty.on_action = lambda: self.reset_filters()
+            container.add_widget(empty)
+
+    def reset_filters(self):
+        self.ids.search_bar.text = ""
+        self.current_category = "All"
+        self.filter_products()
+
 # -------------------------------
 # SCREEN: Sell
 # -------------------------------
@@ -1430,6 +1480,19 @@ class Service(Widget):
             except Exception as e:
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt service card because: {e}")
 
+        if len(container.children) == 0:
+            empty = Factory.EmptyStateWidget()
+            empty.headline = "No Services Found"
+            empty.subheadline = f"No services match '{search_text}' in '{self.current_category}'." if search_text else f"No services currently offered under {self.current_category}."
+            empty.action_text = "Reset Search & Filters"
+            empty.on_action = lambda: self.reset_filters()
+            container.add_widget(empty)
+
+    def reset_filters(self):
+        self.ids.search_bar.text = ""
+        self.current_category = "All"
+        self.filter_services()
+
 # -------------------------------
 # SCREEN: Status / Info / Profiles
 # -------------------------------
@@ -1553,6 +1616,25 @@ class InboxScreen(BoxLayout):
                 tile.seller_name = sub.get('full_name', 'Unknown Seller') 
                 container.add_widget(tile)
 
+        if len(container.children) == 0:
+            empty = Factory.EmptyStateWidget()
+            if active_tab == 'chats':
+                empty.headline = "No Conversations Yet"
+                empty.subheadline = "Direct messages with sellers and buyers will appear here."
+                empty.action_text = "Browse Marketplace"
+                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            elif active_tab == 'products':
+                empty.headline = "No Purchases Yet"
+                empty.subheadline = "Items you purchase via escrow will appear here with seller contacts."
+                empty.action_text = "Explore Books & Materials"
+                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            else:
+                empty.headline = "No Active Bookings"
+                empty.subheadline = "Tutor and freelance service subscriptions will appear here."
+                empty.action_text = "Find Tutoring & Services"
+                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('service')
+            container.add_widget(empty)
+
     def unsubscribe(self, service_id):
         # --- THREADED ---
         threading.Thread(target=self._thread_unsubscribe, args=(service_id,), daemon=True).start()
@@ -1649,6 +1731,9 @@ class Wallet(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         Clock.schedule_once(self.load_balance, 1)
+
+    def load_recent_activity(self, dt=0):
+        self.load_balance(dt)
         
     def load_balance(self, dt=0):
         my_email = Data.user.get('email')
@@ -1716,6 +1801,29 @@ class Wallet(BoxLayout):
 class UserSettings(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+    def open_server_config(self):
+        ServerSelectorModal().open()
+
+    def clear_cache(self):
+        cache_file = CACHE_FILE
+        cleared = False
+        if os.path.exists(cache_file):
+            try:
+                os.remove(cache_file)
+                cleared = True
+            except Exception as e:
+                print(f"Failed to clear cache: {e}")
+        NotificationModal().show("Cache Management", "Local offline cache successfully wiped." if cleared else "Offline cache is already empty.", is_error=False)
+
+    def toggle_notifications(self, is_enabled=True):
+        NotificationModal().show("Notifications", "In-app notifications and alerts are enabled.", is_error=False)
+
+    def show_security_info(self):
+        NotificationModal().show("Security & Privacy", "All student transactions are secured with campus escrow and hashed credentials.", is_error=False)
+
+    def show_about(self):
+        NotificationModal().show("About ScholarBridge", "Scholar-Bridge v1.0.5\nStudent Campus Escrow Marketplace & Service Exchange\nDesigned with high-contrast accessibility.", is_error=False)
 
 class SettingsInterface(Screen):
     def __init__(self, **kwargs):
