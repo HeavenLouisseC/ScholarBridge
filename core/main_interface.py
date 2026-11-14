@@ -12,7 +12,7 @@ from kivy.metrics import dp
 from kivy.clock import Clock, mainthread
 from kivy.animation import Animation
 from kivy.core.window import Window
-from kivy.graphics import Color, Rectangle
+from kivy.graphics import Color, Rectangle, RoundedRectangle
 
 # --- Kivy Widget Imports ---
 from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
@@ -24,10 +24,11 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.relativelayout import RelativeLayout
 from kivy.uix.label import Label
 from kivy.uix.togglebutton import ToggleButton
-from kivy.properties import BooleanProperty, StringProperty, NumericProperty, ColorProperty
+from kivy.properties import BooleanProperty, StringProperty, NumericProperty, ColorProperty, ObjectProperty
 
 # --- Internal API Bridge ---
 from core import request_http as request
+from core.theme import Theme
 
 # ==========================================
 # DOMAIN: CORE CONFIG & CACHING
@@ -36,11 +37,11 @@ from core import request_http as request
 # -------------------------------
 # SETUP: Builder Initialization
 # -------------------------------
-Builder.load_file('design/modal_interface.kv')
-Builder.load_file('design/main_system.kv')
-Builder.load_file('design/start_system.kv')
-Builder.load_file('design/dynamic_box.kv') 
 Builder.load_file('design/animations.kv') 
+Builder.load_file('design/dynamic_box.kv') 
+Builder.load_file('design/modal_interface.kv')
+Builder.load_file('design/start_system.kv')
+Builder.load_file('design/main_system.kv') 
 
 IS_OFFLINE_MODE = False
 CACHE_FILE = "scholarbridge_offline_data.json"
@@ -131,9 +132,15 @@ class NotificationModal(ModalView):
     def show(self, title, message, is_error=False):
         self.ids.notif_title.text = f'[b]{title}[/b]'
         if is_error:
-            self.ids.notif_title.color = (0.88, 0.25, 0.25, 1) 
+            self.ids.notif_title.color = (0.92, 0.26, 0.30, 1)
+            if hasattr(self.ids, 'notif_icon'):
+                self.ids.notif_icon.source = 'assets/red_down.png'
+                self.ids.notif_icon.color = (0.92, 0.26, 0.30, 1)
         else:
-            self.ids.notif_title.color = (0.16, 0.67, 0.38, 1) 
+            self.ids.notif_title.color = (0.08, 0.72, 0.48, 1)
+            if hasattr(self.ids, 'notif_icon'):
+                self.ids.notif_icon.source = 'assets/green_shield.png'
+                self.ids.notif_icon.color = (0.08, 0.72, 0.48, 1)
         self.ids.notif_message.text = message
         self.open()
 
@@ -352,29 +359,34 @@ class BookingCalendarModal(ModalView):
         
         days = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
         for day in days:
-            grid.add_widget(Label(text=f'[b]{day}[/b]', markup=True, color=(0.5, 0.5, 0.5, 1)))
+            grid.add_widget(Label(text=f'[b]{day}[/b]', markup=True, color=(0.60, 0.63, 0.75, 1)))
             
         for _ in range(offset): 
             grid.add_widget(Label(text=''))
             
         days_in_month = calendar.monthrange(now.year, now.month)[1]
         for i in range(1, days_in_month + 1):
+            is_past = (i < now.day)
             btn = ToggleButton(
                 text=str(i),
                 group='dates',
                 background_normal='',
                 background_down='',
-                background_color=(0.15, 0.16, 0.22, 1)
+                disabled=is_past,
+                color=(0.35, 0.38, 0.50, 1) if is_past else (0.95, 0.96, 0.98, 1),
+                background_color=(0.10, 0.11, 0.16, 0.5) if is_past else (0.15, 0.16, 0.23, 1)
             )
             btn.bind(state=self.on_date_select)
             grid.add_widget(btn)
             
     def on_date_select(self, instance, value):
         if value == 'down':
-            instance.background_color = (0.42, 0.35, 0.88, 1) 
+            instance.background_color = (0.38, 0.40, 0.95, 1) 
+            instance.color = (1, 1, 1, 1)
             self.selected_date = int(instance.text)
         else:
-            instance.background_color = (0.15, 0.16, 0.22, 1)
+            instance.background_color = (0.15, 0.16, 0.23, 1)
+            instance.color = (0.95, 0.96, 0.98, 1)
 
     def confirm_booking(self):
         if self.selected_date == 0:
@@ -663,6 +675,17 @@ class TransactionTile(BoxLayout):
 # -------------------------------
 # COMPONENTS: Marketplace Cards
 # -------------------------------
+class EmptyStateWidget(BoxLayout):
+    icon_source = StringProperty('assets/notes_normal.png')
+    headline = StringProperty('No items found')
+    subheadline = StringProperty('Try adjusting your search filters or check back later.')
+    action_text = StringProperty('')
+    action_callback = ObjectProperty(None)
+
+    def trigger_action(self):
+        if self.action_callback and callable(self.action_callback):
+            self.action_callback()
+
 class DynamicProduct(ButtonBehavior, BoxLayout):
     product_id = NumericProperty(0)
     initial = StringProperty('N.A')
@@ -675,10 +698,16 @@ class DynamicProduct(ButtonBehavior, BoxLayout):
     product_type = StringProperty('N.A')
     description = StringProperty('No description provided.')
     review = NumericProperty(0)
+    is_favorited = BooleanProperty(False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.description = kwargs.get('description', 'This seller has not provided a description for this listing.')
+
+    def toggle_favorite(self):
+        self.is_favorited = not self.is_favorited
+        status = "saved to favorites" if self.is_favorited else "removed from favorites"
+        print(f"Product '{self.title}' {status}.")
 
     def on_press(self):
         anim = Animation(opacity=0.5, duration=0.05)
@@ -882,7 +911,6 @@ class MainInterface(Screen):
         if tab_name == 'dashboard':
             label1.text = '[b]DASHBOARD[/b]'
             label2.text = 'your activity overview'
-            sm.get_screen('dashboard').children[0].load_stats()
             dashboard_widget = sm.get_screen('dashboard').children[0]
             dashboard_widget.load_stats()
             dashboard_widget.load_recent_activity()
@@ -903,6 +931,32 @@ class MainInterface(Screen):
             info_screen = sm.get_screen('info').children[0]
             info_screen.load_user_stats()
             info_screen.ids.screenmanager.current = 'menu'
+
+    def navigate_to_sub(self, sub_name, title, subtitle):
+        sm = self.ids.screenmanager
+        sm.current = 'info'
+        info_screen = sm.get_screen('info').children[0]
+        if hasattr(info_screen.ids, 'screenmanager'):
+            info_screen.ids.screenmanager.transition.direction = 'left'
+            info_screen.ids.screenmanager.current = sub_name
+        self.ids.label1.text = title
+        self.ids.label2.text = subtitle
+        self.ids.back_btn.opacity = 1
+        self.ids.back_btn.disabled = False
+        self.toggle_footer(False)
+
+    def go_back_to_menu(self):
+        sm = self.ids.screenmanager
+        sm.current = 'info'
+        info_screen = sm.get_screen('info').children[0]
+        if hasattr(info_screen.ids, 'screenmanager'):
+            info_screen.ids.screenmanager.transition.direction = 'right'
+            info_screen.ids.screenmanager.current = 'menu'
+        self.ids.label1.text = '[b]MENU[/b]'
+        self.ids.label2.text = 'manage your account'
+        self.ids.back_btn.opacity = 0
+        self.ids.back_btn.disabled = True
+        self.toggle_footer(True)
 
 # -------------------------------
 # SCREEN: Authentication
@@ -1071,8 +1125,12 @@ class Dashboard(Widget):
         container.clear_widgets()
 
         if not activities:
-            empty_label = Label(text="No recent transactions yet.", color=(1, 1, 1, 0.4), size_hint_y=None, height=dp(50))
-            container.add_widget(empty_label)
+            empty = EmptyStateWidget()
+            empty.headline = "No Recent Activity"
+            empty.subheadline = "Transactions from buying textbooks, services, or selling items will appear here."
+            empty.action_text = "Explore Marketplace"
+            empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            container.add_widget(empty)
             return
 
         for act in activities:
@@ -1138,29 +1196,26 @@ class Dashboard(Widget):
         chart.canvas.after.clear()
         if not self.data: return
         max_v = self.max_v
-        bar_w = self.width / self.MAX_BARS
-        spacing = bar_w * 0.3
+        bar_w = max(self.width / self.MAX_BARS, dp(14))
+        spacing = bar_w * 0.35
 
         with chart.canvas.after:
             for i, v in enumerate(self.data):
-                if i == len(self.data) - 1 and v > 0: Color(0.16, 0.67, 0.38, 1) 
-                elif i == len(self.data) - 1: Color(0.2, 0.7, 0.9, 1) 
-                elif i == 0: Color(0.6, 0.6, 0.6, 1)  
+                if v > 0:
+                    Color(*Theme.PRIMARY_LIGHT)
                 else:
-                    prev = self.data[i - 1]
-                    if v > prev: Color(0.3, 0.9, 0.3, 1)  
-                    elif v < prev: Color(0.9, 0.3, 0.3, 1)  
-                    else: Color(0.6, 0.6, 0.6, 1)  
+                    Color(*Theme.SURFACE_HOVER)
 
-                min_h = dp(5)  
-                if v == 0: h = min_h
+                min_h = dp(6)
+                if v == 0:
+                    h = min_h
                 else:
-                    graph_height = chart.height * 0.8
+                    graph_height = chart.height * 0.82
                     h = max((v / max_v) * graph_height, min_h)
 
                 x = chart.x + (i * (bar_w + spacing))
-                y = chart.y 
-                Rectangle(pos=(x, y), size=(bar_w, h))
+                y = chart.y
+                RoundedRectangle(pos=(x, y), size=(bar_w, h), radius=[dp(4), dp(4), 0, 0])
 
         chart.width = len(self.data) * (bar_w + spacing)
 
@@ -1255,6 +1310,19 @@ class Product(Widget):
                 ))
             except Exception as e:
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt product card because: {e}")
+
+        if len(container.children) == 0:
+            empty = EmptyStateWidget()
+            empty.headline = "No Products Found"
+            empty.subheadline = f"No listings match '{search_text}' in '{self.current_category}'." if search_text else f"No products currently available in {self.current_category}."
+            empty.action_text = "Reset Search & Filters"
+            empty.action_callback = lambda: self.reset_filters()
+            container.add_widget(empty)
+
+    def reset_filters(self):
+        self.ids.search_bar.text = ""
+        self.current_category = "All"
+        self.filter_products()
 
 # -------------------------------
 # SCREEN: Sell
@@ -1430,6 +1498,19 @@ class Service(Widget):
             except Exception as e:
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt service card because: {e}")
 
+        if len(container.children) == 0:
+            empty = EmptyStateWidget()
+            empty.headline = "No Services Found"
+            empty.subheadline = f"No services match '{search_text}' in '{self.current_category}'." if search_text else f"No services currently offered under {self.current_category}."
+            empty.action_text = "Reset Search & Filters"
+            empty.action_callback = lambda: self.reset_filters()
+            container.add_widget(empty)
+
+    def reset_filters(self):
+        self.ids.search_bar.text = ""
+        self.current_category = "All"
+        self.filter_services()
+
 # -------------------------------
 # SCREEN: Status / Info / Profiles
 # -------------------------------
@@ -1553,6 +1634,25 @@ class InboxScreen(BoxLayout):
                 tile.seller_name = sub.get('full_name', 'Unknown Seller') 
                 container.add_widget(tile)
 
+        if len(container.children) == 0:
+            empty = EmptyStateWidget()
+            if active_tab == 'chats':
+                empty.headline = "No Conversations Yet"
+                empty.subheadline = "Direct messages with sellers and buyers will appear here."
+                empty.action_text = "Browse Marketplace"
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            elif active_tab == 'products':
+                empty.headline = "No Purchases Yet"
+                empty.subheadline = "Items you purchase via escrow will appear here with seller contacts."
+                empty.action_text = "Explore Books & Materials"
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            else:
+                empty.headline = "No Active Bookings"
+                empty.subheadline = "Tutor and freelance service subscriptions will appear here."
+                empty.action_text = "Find Tutoring & Services"
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('service')
+            container.add_widget(empty)
+
     def unsubscribe(self, service_id):
         # --- THREADED ---
         threading.Thread(target=self._thread_unsubscribe, args=(service_id,), daemon=True).start()
@@ -1649,6 +1749,9 @@ class Wallet(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         Clock.schedule_once(self.load_balance, 1)
+
+    def load_recent_activity(self, dt=0):
+        self.load_balance(dt)
         
     def load_balance(self, dt=0):
         my_email = Data.user.get('email')
@@ -1667,8 +1770,14 @@ class Wallet(BoxLayout):
         self.current_balance = f"{balance:,.2f}"
         container = self.ids.history_list
         container.clear_widgets()
-        container.height = len(history) * dp(75)
-        
+
+        if not history:
+            empty = EmptyStateWidget()
+            empty.headline = "No Transactions"
+            empty.subheadline = "Your escrow deposits, item sales, and withdrawals will appear here."
+            container.add_widget(empty)
+            return
+
         for item in history:
             sign = "+" if item['type'] == 'Deposit' else "-"
             formatted_amount = f"{sign} ₱{float(item['amount']):,.2f}"
@@ -1716,6 +1825,29 @@ class Wallet(BoxLayout):
 class UserSettings(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+    def open_server_config(self):
+        ServerSelectorModal().open()
+
+    def clear_cache(self):
+        cache_file = CACHE_FILE
+        cleared = False
+        if os.path.exists(cache_file):
+            try:
+                os.remove(cache_file)
+                cleared = True
+            except Exception as e:
+                print(f"Failed to clear cache: {e}")
+        NotificationModal().show("Cache Management", "Local offline cache successfully wiped." if cleared else "Offline cache is already empty.", is_error=False)
+
+    def toggle_notifications(self, is_enabled=True):
+        NotificationModal().show("Notifications", "In-app notifications and alerts are enabled.", is_error=False)
+
+    def show_security_info(self):
+        NotificationModal().show("Security & Privacy", "All student transactions are secured with campus escrow and hashed credentials.", is_error=False)
+
+    def show_about(self):
+        NotificationModal().show("About ScholarBridge", "Scholar-Bridge v1.0.5\nStudent Campus Escrow Marketplace & Service Exchange\nDesigned with high-contrast accessibility.", is_error=False)
 
 class SettingsInterface(Screen):
     def __init__(self, **kwargs):

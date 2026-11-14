@@ -1,29 +1,41 @@
-# ==========================================
-# DOMAIN: MARKETPLACE CARDS
-# ==========================================
+#:import Theme core.theme.Theme
 
-# -------------------------------
-# COMPONENT: Product Listing
-# -------------------------------
+<ImageButton@ButtonBehavior+Image>:
+
+# =============================================================================
+# DOMAIN: MARKETPLACE CARDS & DYNAMIC TILES
+# Unified with Scholar-Bridge Design System
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Marketplace Product Card
+# -----------------------------------------------------------------------------
 <DynamicProduct>:
     size_hint_y: None
-    height: dp(120)
-    padding: dp(15)
-    spacing: dp(15)
+    height: dp(125)
+    padding: dp(14)
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.16, 1 
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(12)]
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
+    # Initial Avatar / Thumbnail
     FloatLayout:
         size_hint: None, None
         size: dp(85), dp(85)
         pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: 0.15, 0.13, 0.22, 1 
+                rgba: Theme.SURFACE_SECONDARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
@@ -32,39 +44,49 @@
             text: root.initial
             font_size: sp(22)
             bold: True
-            color: 0.6, 0.25, 0.95, 1
+            color: Theme.PRIMARY_LIGHT
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
+    # Content Column
     BoxLayout:
         orientation: 'vertical'
         spacing: dp(4)
+
+        # Title Row & Wishlist Button
         BoxLayout:
             size_hint_y: None
-            height: dp(22)
+            height: dp(24)
             Label:
                 text: f'[b]{root.title}[/b]'
                 markup: True
-                font_size: sp(16)
-                color: 1, 1, 1, 1
+                font_size: sp(15)
+                color: Theme.TEXT_PRIMARY
                 text_size: self.size
                 halign: 'left'
                 valign: 'middle'
                 shorten: True
                 shorten_from: 'right'
-            Image:
-                source: 'assets/heart_outline.png' 
-                size_hint_x: None
-                width: dp(20)
-                color: 0.5, 0.5, 0.5, 1
+            ImageButton:
+                source: 'assets/heart_down.png' if root.is_favorited else 'assets/heart_outline.png'
+                size_hint: None, None
+                size: dp(22), dp(22)
+                pos_hint: {'center_y': 0.5}
+                color: Theme.DANGER if root.is_favorited else Theme.TEXT_MUTED
+                on_release: root.toggle_favorite()
+
+        # Seller & Subject Subtitle
         Label:
-            text: f'{root.fullname}   {root.subject}'
+            text: f'{root.fullname}  •  {root.subject}'
             font_size: sp(12)
-            color: 0.6, 0.6, 0.6, 1
+            color: Theme.TEXT_MUTED
             size_hint_y: None
             height: dp(16)
             text_size: self.size
             halign: 'left'
             valign: 'middle'
             shorten: True
+
+        # Rating & Condition Tags
         BoxLayout:
             size_hint_y: None
             height: dp(20)
@@ -73,49 +95,60 @@
             Image:
                 source: 'assets/star.png'
                 size_hint: None, None
-                size: dp(12), dp(12)
+                size: dp(13), dp(13)
                 pos_hint: {'center_y': 0.5}
-                color: 0.6, 0.25, 0.95, 1 
+                color: Theme.WARNING
             Label:
-                text: f'[b]{root.rating}[/b]'
+                text: f'[b]{root.rating:.1f}[/b]'
                 markup: True
                 font_size: sp(12)
-                color: 1, 1, 1, 1
+                color: Theme.TEXT_PRIMARY
                 size_hint_x: None
                 width: self.texture_size[0]
             Label:
-                text: f'({root.review} reviews)'
-                font_size: sp(12)
-                color: 0.5, 0.5, 0.5, 1
+                text: f'({root.review})'
+                font_size: sp(11)
+                color: Theme.TEXT_MUTED
                 size_hint_x: None
                 width: self.texture_size[0]
+            Label:
+                text: '•'
+                font_size: sp(11)
+                color: Theme.TEXT_DISABLED
+                size_hint_x: None
+                width: dp(8)
+
+            # Condition Badge
             BoxLayout:
                 size_hint: None, None
-                size: self.minimum_width, dp(18)
+                size: self.minimum_width + dp(12), dp(18)
                 pos_hint: {'center_y': 0.5}
-                padding: [dp(8), 0]
+                padding: [dp(6), 0]
                 canvas.before:
                     Color:
-                        rgba: 0.5, 0.5, 0.5, 0.4 
-                    Line:
-                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(9)]
-                        width: dp(1)
+                        rgba: Theme.SURFACE_HOVER
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(6)]
                 Label:
                     text: root.condition
                     font_size: sp(10)
-                    color: 1, 1, 1, 1
+                    color: Theme.TEXT_SECONDARY
                     bold: True
                     size_hint_x: None
                     width: self.texture_size[0]
             Widget:
+
+        # Price & Escrow Guarantee Row
         BoxLayout:
             size_hint_y: None
-            height: dp(24)
+            height: dp(26)
             Label:
-                text: f'[b]₱{root.price:,.0f}[/b]' 
+                text: f'[b]₱{root.price:,.2f}[/b]'
                 markup: True
-                font_size: sp(18)
-                color: 0.6, 0.25, 0.95, 1 
+                font_size: sp(17)
+                color: Theme.PRIMARY_LIGHT
                 text_size: self.size
                 halign: 'left'
                 valign: 'bottom'
@@ -124,78 +157,92 @@
                 width: self.minimum_width
                 spacing: dp(4)
                 Image:
-                    source: 'assets/green_shield.png' 
+                    source: 'assets/green_shield.png'
                     size_hint: None, None
                     size: dp(14), dp(14)
-                    pos_hint: {'center_y': 0.4}
+                    pos_hint: {'center_y': 0.45}
                 Label:
-                    text: 'Escrow'
-                    font_size: sp(12)
-                    color: 0.15, 0.76, 0.51, 1 
+                    text: 'Escrow Protected'
+                    font_size: sp(11)
+                    bold: True
+                    color: Theme.SUCCESS
                     size_hint_x: None
                     width: self.texture_size[0]
-                    pos_hint: {'center_y': 0.4}
+                    pos_hint: {'center_y': 0.45}
 
-# -------------------------------
-# COMPONENT: Service Listing
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Freelance Service Card
+# -----------------------------------------------------------------------------
 <DynamicService>:
     size_hint_y: None
     height: dp(130)
-    padding: dp(15)
-    spacing: dp(15)
+    padding: dp(14)
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.16, 1
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(12)]
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
+    # Provider Initial Avatar with Verified Shield
     FloatLayout:
         size_hint: None, None
-        size: dp(65), dp(65)
-        pos_hint: {'center_y': 0.6}
+        size: dp(68), dp(68)
+        pos_hint: {'center_y': 0.55}
         canvas.before:
             Color:
-                rgba: 0.18, 0.17, 0.25, 1
+                rgba: Theme.SURFACE_SECONDARY
             Ellipse:
                 pos: self.pos
                 size: self.size
         Label:
             text: root.initial
-            font_size: sp(18)
+            font_size: sp(20)
             bold: True
-            color: 1, 1, 1, 1
+            color: Theme.PRIMARY_LIGHT
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
         Image:
             source: 'assets/green_shield.png'
             size_hint: None, None
-            size: dp(16), dp(16)
+            size: dp(18), dp(18)
             pos_hint: {'right': 1.0, 'y': 0}
+
+    # Service Details Column
     BoxLayout:
         orientation: 'vertical'
         spacing: dp(4)
+
         Label:
             text: f'[b]{root.title}[/b]'
             markup: True
-            font_size: sp(16)
-            color: 1, 1, 1, 1
+            font_size: sp(15)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
             height: dp(20)
             text_size: self.size
             halign: 'left'
             valign: 'middle'
             shorten: True
+
         Label:
-            text: f'{root.fullname}   {root.subject}'
+            text: f'{root.fullname}  •  {root.subject}'
             font_size: sp(12)
-            color: 0.6, 0.6, 0.6, 1
+            color: Theme.TEXT_MUTED
             size_hint_y: None
             height: dp(16)
             text_size: self.size
             halign: 'left'
             valign: 'middle'
             shorten: True
+
+        # Rating & Schedule Meta Row
         BoxLayout:
             size_hint_y: None
             height: dp(20)
@@ -203,100 +250,105 @@
             Image:
                 source: 'assets/star.png'
                 size_hint: None, None
-                size: dp(12), dp(12)
+                size: dp(13), dp(13)
                 pos_hint: {'center_y': 0.5}
-                color: 0.6, 0.25, 0.95, 1 
+                color: Theme.WARNING
             Label:
                 text: f'[b]{root.rating}[/b]'
                 markup: True
                 font_size: sp(12)
-                color: 1, 1, 1, 1
+                color: Theme.TEXT_PRIMARY
                 size_hint_x: None
                 width: self.texture_size[0]
             Label:
                 text: f'({root.review_count})'
-                font_size: sp(12)
-                color: 0.5, 0.5, 0.5, 1
+                font_size: sp(11)
+                color: Theme.TEXT_MUTED
                 size_hint_x: None
                 width: self.texture_size[0]
             Label:
-                text: '|'
-                font_size: sp(12)
-                color: 0.3, 0.3, 0.3, 1
+                text: '•'
+                font_size: sp(11)
+                color: Theme.TEXT_DISABLED
                 size_hint_x: None
-                width: dp(10)
+                width: dp(8)
             Image:
-                source: 'assets/clock.png' 
+                source: 'assets/clock.png'
                 size_hint: None, None
                 size: dp(12), dp(12)
                 pos_hint: {'center_y': 0.5}
-                color: 0.5, 0.5, 0.5, 1
+                color: Theme.TEXT_MUTED
             Label:
                 text: root.schedule
-                font_size: sp(12)
-                color: 0.5, 0.5, 0.5, 1
+                font_size: sp(11)
+                color: Theme.TEXT_MUTED
                 size_hint_x: None
                 width: self.texture_size[0]
             Widget:
+
+        # Price & Book Action Row
         FloatLayout:
             size_hint_y: None
-            height: dp(35)
+            height: dp(34)
             Label:
-                text: f'[b]₱{root.price:,.0f}[/b][size=12sp]/{root.rate_type}[/size]' 
+                text: f'[b]₱{root.price:,.2f}[/b][size=11sp] /{root.rate_type}[/size]'
                 markup: True
-                font_size: sp(18)
-                color: 0.6, 0.25, 0.95, 1
-                pos_hint: {'x': 0, 'center_y': 0.3}
+                font_size: sp(16)
+                color: Theme.PRIMARY_LIGHT
+                pos_hint: {'x': 0, 'center_y': 0.4}
                 size_hint: None, None
                 size: self.texture_size
             Button:
                 text: '[b]Book[/b]'
                 markup: True
-                font_size: sp(13)
+                font_size: sp(12)
                 size_hint: None, None
-                size: dp(70), dp(30)
-                pos_hint: {'right': 1, 'center_y': 0.3}
-                background_color: 0,0,0,0
+                size: dp(76), dp(30)
+                pos_hint: {'right': 1, 'center_y': 0.4}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
                 on_release: root.open_booking()
                 canvas.before:
                     Color:
-                        rgba: 0.5, 0.1, 0.9, 1
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(8)]
 
-
-# ==========================================
-# DOMAIN: DASHBOARD & ACTIVITY
-# ==========================================
-
-# -------------------------------
-# COMPONENT: Activity Overview Row
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Activity Timeline Tile
+# -----------------------------------------------------------------------------
 <DynamicActivity>:
     canvas.before:
         Color:
-            rgba: 0.15, 0.17, 0.23, 0.5
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
+            radius: [dp(14)]
 
 <ActivityTile>:
     size_hint_y: None
-    height: dp(70)
+    height: dp(72)
     padding: dp(12)
-    spacing: dp(15)
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.16, 1
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     AnchorLayout:
         size_hint_x: None
-        width: dp(45)
+        width: dp(48)
         canvas.before:
             Color:
                 rgba: root.icon_bg_color
@@ -306,83 +358,96 @@
                 radius: [dp(10)]
         Image:
             source: root.icon_source
-            size_hint: 0.5, 0.5 
+            size_hint: None, None
+            size: dp(22), dp(22)
             allow_stretch: True
             keep_ratio: True
+
     BoxLayout:
         orientation: 'vertical'
         spacing: dp(2)
         Label:
             text: f"[b]{root.activity_type}[/b]"
             markup: True
-            font_size: sp(15)
-            color: 1, 1, 1, 1
+            font_size: sp(14)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
             valign: 'bottom'
         Label:
             text: root.item_title
-            font_size: sp(13)
-            color: 0.5, 0.5, 0.5, 1
+            font_size: sp(12)
+            color: Theme.TEXT_MUTED
             text_size: self.size
             halign: 'left'
             valign: 'top'
             shorten: True
             shorten_from: 'right'
+
     BoxLayout:
         orientation: 'vertical'
         size_hint_x: None
-        width: dp(80)
+        width: dp(90)
         spacing: dp(2)
         Label:
             text: f"[b]{root.amount}[/b]"
             markup: True
-            font_size: sp(15)
+            font_size: sp(14)
             color: root.text_color
             text_size: self.size
             halign: 'right'
             valign: 'bottom'
         Label:
             text: root.time_ago
-            font_size: sp(12)
-            color: 0.5, 0.5, 0.5, 1
+            font_size: sp(11)
+            color: Theme.TEXT_MUTED
             text_size: self.size
             halign: 'right'
             valign: 'top'
 
-# -------------------------------
-# COMPONENT: Wallet Transaction
-# -------------------------------
+# -----------------------------------------------------------------------------
+# COMPONENT: Wallet Transaction Tile
+# -----------------------------------------------------------------------------
 <TransactionTile>:
     size_hint_y: None
-    height: dp(65)
-    padding: dp(15)
-    spacing: dp(10)
+    height: dp(68)
+    padding: dp(14)
+    spacing: dp(12)
     canvas.before:
         Color:
-            rgba: 1, 1, 1, 0.05
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     BoxLayout:
         orientation: 'vertical'
+        spacing: dp(3)
         Label:
             id: desc_label
             text: ''
             markup: True
             font_size: sp(14)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
             valign: 'bottom'
+            shorten: True
         Label:
             id: date_label
             text: ''
-            color: 0.6, 0.6, 0.6, 1
+            color: Theme.TEXT_MUTED
             font_size: sp(11)
             text_size: self.size
             halign: 'left'
             valign: 'top'
+
     Label:
         id: amount_label
         text: ''
@@ -390,86 +455,151 @@
         font_size: sp(15)
         bold: True
         size_hint_x: None
-        width: dp(90)
+        width: dp(100)
         text_size: self.size
         halign: 'right'
         valign: 'middle'
 
+# -----------------------------------------------------------------------------
+# COMPONENT: Reusable Empty State Display
+# -----------------------------------------------------------------------------
+<EmptyStateWidget>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: dp(180) if not root.action_text else dp(220)
+    spacing: dp(10)
+    padding: dp(20)
+    pos_hint: {'center_x': 0.5}
 
-# ==========================================
-# DOMAIN: PROFILE & SETTINGS
-# ==========================================
+    Image:
+        source: root.icon_source
+        size_hint: None, None
+        size: dp(48), dp(48)
+        pos_hint: {'center_x': 0.5}
+        color: Theme.TEXT_DISABLED
 
-# -------------------------------
-# COMPONENT: Profile Listing Cards
-# -------------------------------
+    Label:
+        text: f"[b]{root.headline}[/b]"
+        markup: True
+        font_size: sp(15)
+        color: Theme.TEXT_SECONDARY
+        size_hint_y: None
+        height: dp(24)
+        halign: 'center'
+        text_size: self.size
+
+    Label:
+        text: root.subheadline
+        font_size: sp(12)
+        color: Theme.TEXT_MUTED
+        size_hint_y: None
+        height: dp(36)
+        halign: 'center'
+        valign: 'top'
+        text_size: self.width, None
+
+    Button:
+        text: f"[b]{root.action_text}[/b]"
+        markup: True
+        font_size: sp(12)
+        opacity: 1 if root.action_text else 0
+        disabled: not bool(root.action_text)
+        size_hint: None, None
+        size: (dp(200), dp(36)) if root.action_text else (dp(0), dp(0))
+        pos_hint: {'center_x': 0.5}
+        background_color: 0, 0, 0, 0
+        color: Theme.TEXT_ON_PRIMARY
+        on_release: root.trigger_action()
+        canvas.before:
+            Color:
+                rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(18)]
+
+# -----------------------------------------------------------------------------
+# COMPONENT: Reusable Profile & Settings Rows
+# -----------------------------------------------------------------------------
 <ProfileItemCard@BoxLayout>:
     title: 'Item Name'
-    price: '$0.00'
-    icon_color: 0.40, 0.31, 0.85, 1 
+    price: '₱0.00'
+    icon_color: [0.38, 0.40, 0.95, 1.0]
     size_hint_y: None
     height: dp(60)
     padding: dp(10)
-    spacing: dp(15)
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.18, 1 
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [dp(10)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+            width: dp(1)
+
     Widget:
         size_hint_x: None
         width: dp(40)
         canvas.before:
             Color:
-                rgba: root.icon_color
+                rgba: root.icon_color or Theme.PRIMARY
             RoundedRectangle:
                 size: self.size
                 pos: self.pos
                 radius: [dp(8)]
+
     Label:
         text: root.title
         font_size: sp(14)
         text_size: self.size
         halign: 'left'
         valign: 'center'
-        color: 1, 1, 1, 1
+        color: Theme.TEXT_PRIMARY
+
     Label:
-        text: '[b]' + root.price + '[/b]'
+        text: f'[b]{root.price}[/b]'
         markup: True
         font_size: sp(14)
         size_hint_x: None
-        width: dp(60)
+        width: dp(70)
         text_size: self.size
         halign: 'right'
         valign: 'center'
-        color: 0.65, 0.50, 1.0, 1
+        color: Theme.PRIMARY_LIGHT
 
-# -------------------------------
-# COMPONENT: Settings Rows
-# -------------------------------
 <SettingsToggleRow@BoxLayout>:
     title: 'Setting Name'
     active_state: False
     size_hint_y: None
-    height: dp(60)
-    padding: [dp(20), dp(10)]
-    spacing: dp(15)
+    height: dp(56)
+    padding: [dp(16), dp(8)]
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.18, 1 
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [dp(10)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+            width: dp(1)
+
     Label:
         text: root.title
         font_size: sp(14)
-        color: 1, 1, 1, 1
+        color: Theme.TEXT_PRIMARY
         text_size: self.size
         halign: 'left'
         valign: 'center'
+
     Switch:
         active: root.active_state
         size_hint_x: None
@@ -477,17 +607,24 @@
 
 <SettingsButtonRow@ButtonBehavior+BoxLayout>:
     title: 'Action Name'
-    title_color: 1, 1, 1, 1
+    title_color: Theme.TEXT_PRIMARY
     size_hint_y: None
-    height: dp(60)
-    padding: [dp(20), dp(10)]
+    height: dp(56)
+    padding: [dp(16), dp(8)]
+    spacing: dp(10)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.18, 1
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [dp(10)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
+            width: dp(1)
+
     Label:
         text: root.title
         font_size: sp(14)
@@ -495,10 +632,11 @@
         text_size: self.size
         halign: 'left'
         valign: 'center'
+
     Label:
-        text: '>'
-        font_size: sp(18)
-        color: 0.5, 0.5, 0.5, 1
+        text: '›'
+        font_size: sp(20)
+        color: Theme.TEXT_MUTED
         size_hint_x: None
         width: dp(20)
         text_size: self.size

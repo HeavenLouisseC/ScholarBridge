@@ -1,12 +1,16 @@
+#:import Theme core.theme.Theme
 #:import main_interface core.main_interface
 
-# ==========================================
-# DOMAIN: CORE NAVIGATION & LAYOUT
-# ==========================================
+<NavTabButton@ButtonBehavior+BoxLayout>:
 
-# -------------------------------
-# SCREEN: Root Manager
-# -------------------------------
+# =============================================================================
+# DOMAIN: CORE NAVIGATION & PRIMARY SCREENS
+# Unified with Scholar-Bridge Design System
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SCREEN: Root Navigation Manager
+# -----------------------------------------------------------------------------
 <Interface>:
     id: interface
     StartInterface:
@@ -16,69 +20,77 @@
         name: "main"
         id: main
 
-# -------------------------------
-# SCREEN: Main Wrapper & Footer
-# -------------------------------
+# -----------------------------------------------------------------------------
+# SCREEN: Main Application Shell (Header, Content & Responsive Navigation)
+# -----------------------------------------------------------------------------
 <MainInterface>:
     canvas.before:
         Color:
-            rgba: 0.08, 0.09, 0.14, 1
+            rgba: Theme.BG_DARK
         Rectangle:
             size: root.size
             pos: root.pos
-            
+
+    # Centered Responsive Shell (Clamped on Desktop / Fluid on Mobile)
     BoxLayout:
         orientation: 'vertical'
-        
-        # 1. THE GLOBAL HEADER
+        size_hint: None, 1
+        width: min(root.width, dp(Theme.MAX_CONTAINER_WIDTH))
+        pos_hint: {'center_x': 0.5}
+
+        # 1. Global Header Bar
         BoxLayout:
-            size_hint_y: 0.1
-            orientation: 'vertical'
-            spacing: dp(10)
+            id: header_bar
+            size_hint_y: None
+            height: dp(64)
+            padding: [dp(16), dp(8)]
+            spacing: dp(12)
+            canvas.before:
+                Color:
+                    rgba: Theme.SURFACE_PRIMARY
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+                Color:
+                    rgba: Theme.BORDER_SUBTLE
+                Line:
+                    points: [self.x, self.y, self.right, self.y]
+                    width: dp(1)
+
             BoxLayout:
-                size_hint: 0.9, 0.1
-                pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                orientation: 'horizontal'
-                BoxLayout:
-                    orientation: 'vertical'
-                    Label:
-                        id: label1
-                        text: '[b]DASHBOARD[/b]'
-                        text_size: self.size
-                        font_size: dp(19)
-                        markup: True
-                        valign: 'bottom'
-                        halign: 'left'
-                    Label:
-                        id: label2
-                        text: 'your activity overview'
-                        color: 1,1,1,0.5
-                        text_size: self.size
-                        valign: 'top'
-                        halign: 'left'
-                NavBackButton:
-                    id: back_btn
-                    opacity: 0
-                    disabled: True 
-                    pos_hint: {'center_y': 0.5}
-                    on_release:
-                        screenmanager.get_screen('info').children[0].ids.screenmanager.current = 'menu'
-                        label1.text = '[b]MENU[/b]'
-                        label2.text = 'manage your account'
-                        self.opacity = 0
-                        self.disabled = True
-                        root.toggle_footer(True)
-                        footer_nav.opacity = 1
-                        footer_nav.size_hint_y = 0.1
-                        footer_nav.disabled = False
-                        info.state = 'down'
-                        app.root.get_screen('main').toggle_footer(True)
-                        
-        # 2. THE MAIN SCREEN MANAGER
+                orientation: 'vertical'
+                pos_hint: {'center_y': 0.5}
+                spacing: dp(2)
+                Label:
+                    id: label1
+                    text: '[b]DASHBOARD[/b]'
+                    font_size: sp(17)
+                    color: Theme.TEXT_PRIMARY
+                    markup: True
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+                Label:
+                    id: label2
+                    text: 'your activity overview'
+                    font_size: sp(11)
+                    color: Theme.TEXT_MUTED
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+
+            NavBackButton:
+                id: back_btn
+                opacity: 0
+                disabled: True
+                pos_hint: {'center_y': 0.5}
+                on_release: root.go_back_to_menu()
+
+        # 2. Main Tab ScreenManager
         ScreenManager:
             id: screenmanager
-            size_hint: 0.9, 0.95
-            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            size_hint: 1, 1
+
             Screen:
                 name: 'dashboard'
                 Dashboard:
@@ -95,1431 +107,1206 @@
                 name: 'info'
                 Status:
 
-        # 3. THE GLOBAL FOOTER NAVIGATION
+        # 3. Global Responsive Navigation Bar
         BoxLayout:
-            id: footer_nav 
-            size_hint: 0.98, 0.1
-            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-            orientation: 'horizontal'
+            id: footer_nav
+            size_hint_y: None
+            height: dp(62)
+            padding: [dp(8), dp(4)]
+            spacing: dp(4)
             canvas.before:
                 Color:
-                    rgba: 1,1,1,0.1
+                    rgba: Theme.SURFACE_PRIMARY
                 Rectangle:
-                    size: self.size[0] + dp(50), self.size[1] + dp(2)
-                    pos: self.pos[0] - dp(25), self.pos[1] - dp(1)
+                    size: self.size
+                    pos: self.pos
                 Color:
-                    rgba: 0.11, 0.12, 0.18, 1
-                Rectangle:
-                    size: self.size[0] + dp(48), self.size[1] 
-                    pos: self.pos[0] - dp(24), self.pos[1]
-                    
-            BoxLayout:
+                    rgba: Theme.BORDER_SUBTLE
+                Line:
+                    points: [self.x, self.top, self.right, self.top]
+                    width: dp(1)
+
+            # Tab 1: Dashboard
+            NavTabButton:
                 orientation: 'vertical'
-                pos_hint: {'center_x': 0.5, 'center_y': 0.35}
+                spacing: dp(2)
+                padding: [0, dp(4)]
+                on_release: root.switch_tab('dashboard')
                 Image:
-                    size_hint: 0.5, 0.5
-                    pos_hint: {'center_x': 0.5, 'center_y': 0}
                     source: 'assets/dashboard_down.png' if dashboard.state == 'down' else 'assets/dashboard_normal.png'
+                    size_hint: None, None
+                    size: dp(24), dp(24)
+                    pos_hint: {'center_x': 0.5}
+                    color: Theme.PRIMARY_LIGHT if dashboard.state == 'down' else Theme.TEXT_MUTED
                     ToggleButton:
                         id: dashboard
-                        size: self.parent.parent.size
-                        pos: self.parent.parent.pos
                         group: "footer"
-                        background_color: 0,0,0,0
-                        disabled: True if self.state == 'down' else False
                         state: 'down'
-                        on_release: app.root.get_screen('main').switch_tab('dashboard')
+                        opacity: 0
+                        size: self.parent.size
+                        pos: self.parent.pos
+                        disabled: True if self.state == 'down' else False
                 Label:
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    size_hint_y: 0.5
-                    text: "[b]DASHBOARD[/b]"
-                    color: (1,1,1,1) if dashboard.state == 'normal' else (0.20, 0.11, 0.44, 1)
-                    font_size: dp(10)
-                    text_size: self.size
+                    text: "[b]Dashboard[/b]"
                     markup: True
+                    font_size: sp(10)
+                    color: Theme.PRIMARY_LIGHT if dashboard.state == 'down' else Theme.TEXT_MUTED
                     halign: 'center'
-                    valign: 'top'
-                    
-            BoxLayout:
+
+            # Tab 2: Products
+            NavTabButton:
                 orientation: 'vertical'
-                pos_hint: {'center_x': 0.5, 'center_y': 0.35}
+                spacing: dp(2)
+                padding: [0, dp(4)]
+                on_release: root.switch_tab('product')
                 Image:
-                    size_hint: 0.5, 0.5
-                    pos_hint: {'center_x': 0.5, 'center_y': 0}
                     source: 'assets/product_down.png' if product.state == 'down' else 'assets/product_normal.png'
+                    size_hint: None, None
+                    size: dp(24), dp(24)
+                    pos_hint: {'center_x': 0.5}
+                    color: Theme.PRIMARY_LIGHT if product.state == 'down' else Theme.TEXT_MUTED
                     ToggleButton:
                         id: product
-                        size: self.parent.parent.size
-                        pos: self.parent.parent.pos
                         group: "footer"
-                        background_color: 0,0,0,0
+                        opacity: 0
+                        size: self.parent.size
+                        pos: self.parent.pos
                         disabled: True if self.state == 'down' else False
-                        on_release: app.root.get_screen('main').switch_tab('product')
                 Label:
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    size_hint_y: 0.5
-                    text: "[b]PRODUCT[/b]"
-                    font_size: dp(10)
-                    color: (1,1,1,1) if product.state == 'normal' else (0.20, 0.11, 0.44, 1)
-                    text_size: self.size
+                    text: "[b]Products[/b]"
                     markup: True
+                    font_size: sp(10)
+                    color: Theme.PRIMARY_LIGHT if product.state == 'down' else Theme.TEXT_MUTED
                     halign: 'center'
-                    valign: 'top'
-                    
-            BoxLayout:
+
+            # Tab 3: Sell (Center Action)
+            NavTabButton:
                 orientation: 'vertical'
-                pos_hint: {'center_x': 0.5, 'center_y': 0.6}
-                Image:
-                    size_hint: 0.5, 0.5
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    source: 'assets/sell.png'
+                spacing: dp(2)
+                padding: [0, dp(2)]
+                on_release: root.switch_tab('sell')
+                FloatLayout:
+                    size_hint: None, None
+                    size: dp(34), dp(34)
+                    pos_hint: {'center_x': 0.5}
                     canvas.before:
                         Color:
-                            rgba: 0.4, 0.31, 0.85, 1
+                            rgba: Theme.PRIMARY
                         Ellipse:
-                            size: self.parent.size
-                            pos: self.pos[0] - self.size[0] // 2, self.pos[1] - self.size[1] // 2
+                            pos: self.pos
+                            size: self.size
+                    Image:
+                        source: 'assets/sell.png'
+                        size_hint: None, None
+                        size: dp(18), dp(18)
+                        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+                        color: Theme.TEXT_ON_PRIMARY
                     ToggleButton:
                         id: sell
-                        size: self.parent.parent.size
-                        pos: self.parent.parent.pos
                         group: "footer"
-                        background_color: 0,0,0,0
+                        opacity: 0
+                        size: self.parent.size
+                        pos: self.parent.pos
                         disabled: True if self.state == 'down' else False
-                        on_release: app.root.get_screen('main').switch_tab('sell')
                 Label:
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    size_hint_y: 0.5
-                    text: "[b]SELL[/b]"
-                    color: (1,1,1,1) if sell.state == 'normal' else (0.20, 0.11, 0.44, 1)
-                    font_size: dp(10)
-                    text_size: self.size
+                    text: "[b]Sell[/b]"
                     markup: True
+                    font_size: sp(10)
+                    color: Theme.PRIMARY_LIGHT if sell.state == 'down' else Theme.TEXT_MUTED
                     halign: 'center'
-                    valign: 'bottom'
-                    
-            BoxLayout:
+
+            # Tab 4: Services
+            NavTabButton:
                 orientation: 'vertical'
-                pos_hint: {'center_x': 0.5, 'center_y': 0.35}
+                spacing: dp(2)
+                padding: [0, dp(4)]
+                on_release: root.switch_tab('service')
                 Image:
-                    size_hint: 0.5, 0.5
-                    pos_hint: {'center_x': 0.5, 'center_y': 0}
                     source: 'assets/service_down.png' if service.state == 'down' else 'assets/service_normal.png'
+                    size_hint: None, None
+                    size: dp(24), dp(24)
+                    pos_hint: {'center_x': 0.5}
+                    color: Theme.PRIMARY_LIGHT if service.state == 'down' else Theme.TEXT_MUTED
                     ToggleButton:
                         id: service
-                        size: self.parent.parent.size
-                        pos: self.parent.parent.pos
                         group: "footer"
-                        background_color: 0,0,0,0
+                        opacity: 0
+                        size: self.parent.size
+                        pos: self.parent.pos
                         disabled: True if self.state == 'down' else False
-                        on_release: app.root.get_screen('main').switch_tab('service')
                 Label:
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    size_hint_y: 0.5
-                    text: "[b]SERVICE[/b]"
-                    color: (1,1,1,1) if service.state == 'normal' else (0.20, 0.11, 0.44, 1)
-                    font_size: dp(10)
-                    text_size: self.size
+                    text: "[b]Services[/b]"
                     markup: True
+                    font_size: sp(10)
+                    color: Theme.PRIMARY_LIGHT if service.state == 'down' else Theme.TEXT_MUTED
                     halign: 'center'
-                    valign: 'top'
-                    
-            BoxLayout:
+
+            # Tab 5: Status / Menu
+            NavTabButton:
                 orientation: 'vertical'
-                pos_hint: {'center_x': 0.5, 'center_y': 0.35}
+                spacing: dp(2)
+                padding: [0, dp(4)]
+                on_release: root.switch_tab('info')
                 FloatLayout:
-                    size_hint_y: 0.5
+                    size_hint: None, None
+                    size: dp(26), dp(24)
+                    pos_hint: {'center_x': 0.5}
                     Image:
-                        id: status_icon_img
-                        size_hint: 1, 1
-                        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
                         source: 'assets/person_down.png' if info.state == 'down' else 'assets/person_normal.png'
-                    ToggleButton:
-                        id: info
-                        size_hint: 1, 1
+                        size_hint: None, None
+                        size: dp(24), dp(24)
                         pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                        group: "footer"
-                        background_color: 0,0,0,0
-                        disabled: True if self.state == 'down' else False
-                        on_release: app.root.get_screen('main').switch_tab('info')
+                        color: Theme.PRIMARY_LIGHT if info.state == 'down' else Theme.TEXT_MUTED
                     Label:
                         text: str(app.unread_count) if app.unread_count > 0 else ""
                         size_hint: None, None
                         size: dp(14), dp(14)
-                        pos_hint: {'center_x': 0.75, 'center_y': 0.85}
+                        pos_hint: {'right': 1.05, 'top': 1.05}
                         font_size: sp(9)
                         bold: True
-                        color: 1, 1, 1, 1
+                        color: Theme.TEXT_ON_PRIMARY
                         opacity: 1 if app.unread_count > 0 else 0
                         canvas.before:
                             Color:
-                                rgba: 0.88, 0.25, 0.25, 1
+                                rgba: Theme.DANGER
                             RoundedRectangle:
                                 pos: self.pos
                                 size: self.size
                                 radius: [dp(7)]
+                    ToggleButton:
+                        id: info
+                        group: "footer"
+                        opacity: 0
+                        size: self.parent.size
+                        pos: self.parent.pos
+                        disabled: True if self.state == 'down' else False
                 Label:
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    size_hint_y: 0.5
-                    text: "[b]STATUS[/b]"
-                    color: (1,1,1,1) if info.state == 'normal' else (0.20, 0.11, 0.44, 1)
-                    font_size: dp(10)
-                    text_size: self.size
+                    text: "[b]Menu[/b]"
                     markup: True
+                    font_size: sp(10)
+                    color: Theme.PRIMARY_LIGHT if info.state == 'down' else Theme.TEXT_MUTED
                     halign: 'center'
-                    valign: 'top'
 
+# =============================================================================
+# DOMAIN: PRIMARY APP TABS (Dashboard, Marketplace, Services, Sell, Status)
+# =============================================================================
 
-# ==========================================
-# DOMAIN: PRIMARY SCREENS (TABS)
-# ==========================================
-
-# -------------------------------
-# TAB: Dashboard
-# -------------------------------
+# -----------------------------------------------------------------------------
+# TAB 1: Student Dashboard
+# -----------------------------------------------------------------------------
 <Dashboard>:
     ScrollView:
         size: root.size
         pos: root.pos
         do_scroll: False, True
-        bar_width: 0
+        bar_width: dp(3)
+
         BoxLayout:
             orientation: 'vertical'
-            size_hint_y: 1.5
-            spacing: dp(10)
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: dp(16)
+            padding: [dp(14), dp(14), dp(14), dp(80)]
+
+            # 4 Primary Metrics Grid
             GridLayout:
                 rows: 2
                 cols: 2
-                spacing: dp(10)
+                spacing: dp(12)
+                size_hint_y: None
+                height: dp(190)
+
+                # Card 1: Total Earnings
                 BoxLayout:
                     orientation: 'vertical'
-                    spacing: dp(5)
+                    padding: dp(12)
+                    spacing: dp(4)
                     canvas.before:
                         Color:
-                            rgba: 0.11, 0.12, 0.18, 1
+                            rgba: Theme.SURFACE_PRIMARY
                         RoundedRectangle:
                             size: self.size
                             pos: self.pos
-                            radius: [10]
-                    Label:
-                        size_hint_y: 0.1
+                            radius: [dp(14)]
+                        Color:
+                            rgba: Theme.BORDER_SUBTLE
+                        Line:
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+                            width: dp(1)
+
                     BoxLayout:
-                        orientation: 'horizontal'
-                        Label:
-                            size_hint_x: 0.1
+                        size_hint_y: None
+                        height: dp(26)
                         Image:
                             source: 'assets/peso.png'
-                            size_hint_x: 0.3
-                            canvas.before:
-                                Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
-                                RoundedRectangle:
-                                    size: self.size
-                                    pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                            size_hint: None, None
+                            size: dp(22), dp(22)
+                            pos_hint: {'center_y': 0.5}
+                            color: Theme.SUCCESS
+                        Widget:
                         Label:
                             id: earnings_trend
-                            size_hint_x: 0.3
-                            text: '+0%' 
+                            text: '+0%'
                             markup: True
-                            font_size: dp(12)
-                            text_size: self.size
-                            halign: 'center'
-                            valign: 'center'
+                            font_size: sp(11)
+                            bold: True
+                            color: Theme.SUCCESS
+                            size_hint_x: None
+                            width: self.texture_size[0] + dp(10)
                             canvas.before:
                                 Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
+                                    rgba: Theme.SUCCESS_BG
                                 RoundedRectangle:
                                     size: self.size
                                     pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                                    radius: [dp(6)]
+
                     Label:
                         id: earnings_label
                         text: root.total_earnings
-                        font_size: dp(16)
-                        text_size: self.size
+                        font_size: sp(16)
+                        bold: True
+                        color: Theme.TEXT_PRIMARY
                         markup: True
-                        halign: 'center'
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+
                     Label:
                         text: 'Total Earnings'
-                        font_size: dp(10)
+                        font_size: sp(11)
+                        color: Theme.TEXT_MUTED
                         text_size: self.size
-                        halign: 'center'
+                        halign: 'left'
                         valign: 'top'
+
+                # Card 2: Active Listings
                 BoxLayout:
                     orientation: 'vertical'
-                    spacing: dp(5)
+                    padding: dp(12)
+                    spacing: dp(4)
                     canvas.before:
                         Color:
-                            rgba: 0.11, 0.12, 0.18, 1
+                            rgba: Theme.SURFACE_PRIMARY
                         RoundedRectangle:
                             size: self.size
                             pos: self.pos
-                            radius: [10]
-                    Label:
-                        size_hint_y: 0.1
+                            radius: [dp(14)]
+                        Color:
+                            rgba: Theme.BORDER_SUBTLE
+                        Line:
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+                            width: dp(1)
+
                     BoxLayout:
-                        orientation: 'horizontal'
-                        Label:
-                            size_hint_x: 0.1
+                        size_hint_y: None
+                        height: dp(26)
                         Image:
                             source: 'assets/active_listing.png'
-                            size_hint_x: 0.3
-                            canvas.before:
-                                Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
-                                RoundedRectangle:
-                                    size: self.size
-                                    pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                            size_hint: None, None
+                            size: dp(22), dp(22)
+                            pos_hint: {'center_y': 0.5}
+                            color: Theme.INFO
+                        Widget:
                         Label:
                             id: listings_trend
-                            size_hint_x: 0.3
-                            text: '+0%' 
+                            text: '+0%'
                             markup: True
-                            font_size: dp(12)
-                            text_size: self.size
-                            halign: 'center'
-                            valign: 'center'
+                            font_size: sp(11)
+                            bold: True
+                            color: Theme.INFO
+                            size_hint_x: None
+                            width: self.texture_size[0] + dp(10)
                             canvas.before:
                                 Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
+                                    rgba: Theme.INFO_BG
                                 RoundedRectangle:
                                     size: self.size
                                     pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                                    radius: [dp(6)]
+
                     Label:
                         id: active_listings_label
                         text: root.active_listings
-                        font_size: dp(16)
-                        text_size: self.size
+                        font_size: sp(16)
+                        bold: True
+                        color: Theme.TEXT_PRIMARY
                         markup: True
-                        halign: 'center'
-                    Label:
-                        text: 'Active Listing'
-                        font_size: dp(10)
                         text_size: self.size
-                        halign: 'center'
+                        halign: 'left'
+                        valign: 'middle'
+
+                    Label:
+                        text: 'Active Listings'
+                        font_size: sp(11)
+                        color: Theme.TEXT_MUTED
+                        text_size: self.size
+                        halign: 'left'
                         valign: 'top'
+
+                # Card 3: Items Sold
                 BoxLayout:
                     orientation: 'vertical'
-                    spacing: dp(5)
+                    padding: dp(12)
+                    spacing: dp(4)
                     canvas.before:
                         Color:
-                            rgba: 0.11, 0.12, 0.18, 1
+                            rgba: Theme.SURFACE_PRIMARY
                         RoundedRectangle:
                             size: self.size
                             pos: self.pos
-                            radius: [10]
-                    Label:
-                        size_hint_y: 0.1
+                            radius: [dp(14)]
+                        Color:
+                            rgba: Theme.BORDER_SUBTLE
+                        Line:
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+                            width: dp(1)
+
                     BoxLayout:
-                        orientation: 'horizontal'
-                        Label:
-                            size_hint_x: 0.1
+                        size_hint_y: None
+                        height: dp(26)
                         Image:
                             source: 'assets/sold.png'
-                            size_hint_x: 0.3
-                            canvas.before:
-                                Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
-                                RoundedRectangle:
-                                    size: self.size
-                                    pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                            size_hint: None, None
+                            size: dp(22), dp(22)
+                            pos_hint: {'center_y': 0.5}
+                            color: Theme.PRIMARY_LIGHT
+                        Widget:
                         Label:
                             id: sold_trend
-                            size_hint_x: 0.3
-                            text: '+0%' 
+                            text: '+0%'
                             markup: True
-                            font_size: dp(12)
-                            text_size: self.size
-                            halign: 'center'
-                            valign: 'center'
+                            font_size: sp(11)
+                            bold: True
+                            color: Theme.PRIMARY_LIGHT
+                            size_hint_x: None
+                            width: self.texture_size[0] + dp(10)
                             canvas.before:
                                 Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
+                                    rgba: Theme.PRIMARY_GLOW
                                 RoundedRectangle:
                                     size: self.size
                                     pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                                    radius: [dp(6)]
+
                     Label:
                         id: items_sold_label
                         text: root.items_sold
-                        font_size: dp(16)
-                        text_size: self.size
+                        font_size: sp(16)
+                        bold: True
+                        color: Theme.TEXT_PRIMARY
                         markup: True
-                        halign: 'center'
-                    Label:
-                        text: 'Item Sold'
-                        font_size: dp(10)
                         text_size: self.size
-                        halign: 'center'
+                        halign: 'left'
+                        valign: 'middle'
+
+                    Label:
+                        text: 'Items Sold'
+                        font_size: sp(11)
+                        color: Theme.TEXT_MUTED
+                        text_size: self.size
+                        halign: 'left'
                         valign: 'top'
+
+                # Card 4: Seller Rating
                 BoxLayout:
                     orientation: 'vertical'
-                    spacing: dp(5)
+                    padding: dp(12)
+                    spacing: dp(4)
                     canvas.before:
                         Color:
-                            rgba: 0.11, 0.12, 0.18, 1
+                            rgba: Theme.SURFACE_PRIMARY
                         RoundedRectangle:
                             size: self.size
                             pos: self.pos
-                            radius: [10]
-                    Label:
-                        size_hint_y: 0.1
+                            radius: [dp(14)]
+                        Color:
+                            rgba: Theme.BORDER_SUBTLE
+                        Line:
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+                            width: dp(1)
+
                     BoxLayout:
-                        orientation: 'horizontal'
-                        Label:
-                            size_hint_x: 0.1
+                        size_hint_y: None
+                        height: dp(26)
                         Image:
-                            source: 'assets/star-hallow.png'
-                            size_hint_x: 0.3
-                            canvas.before:
-                                Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
-                                RoundedRectangle:
-                                    size: self.size
-                                    pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                            source: 'assets/star.png'
+                            size_hint: None, None
+                            size: dp(22), dp(22)
+                            pos_hint: {'center_y': 0.5}
+                            color: Theme.WARNING
+                        Widget:
                         Label:
                             id: rating_trend
-                            size_hint_x: 0.3
-                            text: 'Top 5%' 
+                            text: 'Top 5%'
                             markup: True
-                            font_size: dp(12)
-                            text_size: self.size
-                            color: 1, 0.8, 0.2, 1
-                            halign: 'center'
-                            valign: 'center'
+                            font_size: sp(11)
+                            bold: True
+                            color: Theme.WARNING
+                            size_hint_x: None
+                            width: self.texture_size[0] + dp(10)
                             canvas.before:
                                 Color:
-                                    rgba: 0.15, 0.17, 0.23, 0.5
+                                    rgba: Theme.WARNING_BG
                                 RoundedRectangle:
                                     size: self.size
                                     pos: self.pos
-                        Label:
-                            size_hint_x: 0.1
+                                    radius: [dp(6)]
+
                     Label:
                         id: rating_label
                         text: root.seller_rating
-                        font_size: dp(16)
-                        text_size: self.size
+                        font_size: sp(16)
+                        bold: True
+                        color: Theme.TEXT_PRIMARY
                         markup: True
-                        halign: 'center'
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+
                     Label:
                         text: 'Seller Rating'
-                        font_size: dp(10)
+                        font_size: dp(11)
+                        color: Theme.TEXT_MUTED
                         text_size: self.size
-                        halign: 'center'
+                        halign: 'left'
                         valign: 'top'
+
+            # Earnings Analytics Chart Card
             BoxLayout:
                 id: graph
                 orientation: 'vertical'
+                size_hint_y: None
+                height: dp(190)
+                padding: dp(16)
+                spacing: dp(10)
                 canvas.before:
                     Color:
-                        rgba: 0.11, 0.12, 0.18, 1
+                        rgba: Theme.SURFACE_PRIMARY
                     RoundedRectangle:
                         size: self.size
                         pos: self.pos
-                        radius: [10]
-                Label:
-                    size_hint_y: 0.05
+                        radius: [dp(14)]
+                    Color:
+                        rgba: Theme.BORDER_SUBTLE
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+                        width: dp(1)
+
                 BoxLayout:
-                    size_hint: 0.9, 0.2
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                    spacing: dp(5)
-                    orientation: 'horizontal'
-                    BoxLayout:
-                        orientation: 'horizontal'
-                        Label:
-                            text: '[b]EARNINGS[/b]'
-                            markup: True
-                            text_size: self.size
-                            halign: 'center'
-                            valign: 'center'
+                    size_hint_y: None
+                    height: dp(22)
+                    Label:
+                        text: '[b]SALES VELOCITY (RECENT TRANSACTIONS)[/b]'
+                        markup: True
+                        font_size: sp(12)
+                        color: Theme.TEXT_SECONDARY
+                        text_size: self.size
+                        halign: 'left'
+                        valign: 'middle'
+
                 ScrollView:
-                    size_hint: 0.9, 0.3
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
                     id: scroll
                     do_scroll_y: False
                     bar_width: 0
                     Widget:
                         id: chart
                         size_hint_x: None
-                        height: root.height
-                        width: 100
-                        canvas:
-                            Color:
-                                rgba: 0.11, 0.12, 0.18, 1
-                            Rectangle:
-                                pos: self.pos
-                                size: self.size
+                        height: dp(110)
+                        width: dp(300)
+
+            # Recent Activity Timeline Feed
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(10)
+
                 Label:
-                    size_hint: 0.9, 0.2   
-                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-            Label:
-                size_hint_y: 0.2
-                text: '[b]RECENT ACTIVITY[/b]'
-                markup: True
-                text_size: self.size
-                valign: 'center'
-                halign: 'left'
-            ScrollView:
-                do_scroll: False, True
-                size_hint_y: 1
+                    text: '[b]RECENT ACTIVITY[/b]'
+                    markup: True
+                    font_size: sp(12)
+                    color: Theme.TEXT_SECONDARY
+                    size_hint_y: None
+                    height: dp(22)
+                    text_size: self.size
+                    halign: 'left'
+                    valign: 'middle'
+
                 BoxLayout:
                     id: recent_activity_list
                     orientation: 'vertical'
                     size_hint_y: None
                     height: self.minimum_height
-                    spacing: dp(10)
-                    padding: [0, dp(5), 0, dp(100)]
-            Label:
-                size_hint_y: 0.05
+                    spacing: dp(8)
 
-# -------------------------------
-# TAB: Marketplace (Product)
-# -------------------------------
+# -----------------------------------------------------------------------------
+# TAB 2: Marketplace (Products Feed & Filters)
+# -----------------------------------------------------------------------------
 <Product>:
     BoxLayout:
         size: root.size
         pos: root.pos
         orientation: 'vertical'
-        spacing: dp(5)
-        Label:
-            size_hint_y: 0.01
-        BoxLayout:
-            size_hint: 0.95, None
-            height: dp(50)
-            pos_hint: {'center_x': 0.5}
-            padding: [0, dp(5), 0, dp(5)]
-            BoxLayout:
-                size_hint_y: None
-                height: self.parent.height
-                padding: [dp(15), 0]
-                canvas.before:
-                    Color:
-                        rgba: 0.15, 0.16, 0.22, 1
-                    RoundedRectangle:
-                        pos: self.pos
-                        size: self.size
-                        radius: [dp(15)]
-                TextInput:
-                    id: search_bar
-                    hint_text: 'Search for textbooks, notes...'
-                    size_hint_y: None
-                    height: self.minimum_height
-                    pos_hint: {'center_y': 0.5}
-                    background_normal: ''
-                    background_active: ''
-                    background_color: 0, 0, 0, 0
-                    foreground_color: 1, 1, 1, 1
-                    hint_text_color: 0.5, 0.5, 0.5, 1
-                    multiline: False
-                    padding: [0, 0]
-                    on_text: root.filter_products()
+        padding: [dp(14), dp(10), dp(14), 0]
+        spacing: dp(10)
+
+        # Search Input Field
         BoxLayout:
             size_hint_y: None
-            height: dp(60)
-            pos_hint: {'center_x': 0.5}
+            height: dp(46)
+            padding: [dp(14), dp(2)]
             spacing: dp(10)
-            orientation: 'horizontal'
-            padding: [0, dp(10), 0, dp(10)]
-            ScrollView:
-                size_hint_y: None
-                height: dp(40)
+            canvas.before:
+                Color:
+                    rgba: Theme.SURFACE_INPUT
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(12)]
+                Color:
+                    rgba: Theme.BORDER_MEDIUM
+                Line:
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                    width: dp(1)
+
+            Image:
+                source: 'assets/notes_normal.png'
+                size_hint: None, None
+                size: dp(18), dp(18)
                 pos_hint: {'center_y': 0.5}
-                do_scroll: True, False
-                bar_width: 0
-                scroll_timeout: 250
-                scroll_distance: dp(20)
-                BoxLayout:
-                    orientation: 'horizontal'
-                    size_hint_x: None
-                    width: self.minimum_width
-                    padding: [dp(20), 0]
-                    spacing: dp(10)
-                    ToggleButton:
-                        group: 'products'
-                        state: 'down'
-                        text: 'All'
-                        size_hint_x: None
-                        width: dp(60)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('All')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'products'
-                        text: 'Textbooks'
-                        size_hint_x: None
-                        width: dp(100)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Textbooks')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'products'
-                        text: 'Notes'
-                        size_hint_x: None
-                        width: dp(70)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Notes')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'products'
-                        text: 'Guidelines'
-                        size_hint_x: None
-                        width: dp(100)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Guidelines')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'products'
-                        text: 'Materials'
-                        size_hint_x: None
-                        width: dp(90)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Materials')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
+                color: Theme.TEXT_MUTED
+
+            TextInput:
+                id: search_bar
+                hint_text: 'Search textbooks, guidelines, course packs...'
+                hint_text_color: Theme.TEXT_DISABLED
+                foreground_color: Theme.TEXT_PRIMARY
+                cursor_color: Theme.PRIMARY_LIGHT
+                background_color: 0, 0, 0, 0
+                font_size: sp(13)
+                multiline: False
+                padding: [0, dp(12)]
+                pos_hint: {'center_y': 0.5}
+                on_text: root.filter_products()
+
+            Button:
+                text: '✕'
+                font_size: sp(14)
+                bold: True
+                size_hint: None, None
+                size: (dp(24), dp(24)) if search_bar.text else (dp(0), dp(0))
+                opacity: 1 if search_bar.text else 0
+                disabled: not bool(search_bar.text)
+                pos_hint: {'center_y': 0.5}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: search_bar.text = ''
+
+        # Category Filter Pills ScrollView
+        ScrollView:
+            size_hint_y: None
+            height: dp(38)
+            do_scroll: True, False
+            bar_width: 0
+
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_x: None
+                width: self.minimum_width
+                spacing: dp(8)
+
+                SelectionBadge:
+                    group: 'products'
+                    state: 'down'
+                    text: 'All'
+                    width: dp(54)
+                    on_release: root.set_category('All')
+
+                SelectionBadge:
+                    group: 'products'
+                    text: 'Textbooks'
+                    width: dp(94)
+                    on_release: root.set_category('Textbooks')
+
+                SelectionBadge:
+                    group: 'products'
+                    text: 'Notes'
+                    width: dp(70)
+                    on_release: root.set_category('Notes')
+
+                SelectionBadge:
+                    group: 'products'
+                    text: 'Guidelines'
+                    width: dp(96)
+                    on_release: root.set_category('Guidelines')
+
+                SelectionBadge:
+                    group: 'products'
+                    text: 'Materials'
+                    width: dp(86)
+                    on_release: root.set_category('Materials')
+
+        # Product Listing Feed
         ScrollView:
             id: scroll
             do_scroll: False, True
+            bar_width: dp(3)
             BoxLayout:
                 id: dynamic_product
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
-                spacing: dp(15)
-                padding: [0, dp(10), 0, dp(100)]
-        Label:
-            size_hint_y: 0.01
+                spacing: dp(10)
+                padding: [0, dp(4), 0, dp(80)]
 
-# -------------------------------
-# TAB: Create Listing (Sell)
-# -------------------------------
+# -----------------------------------------------------------------------------
+# TAB 3: Create Listing (Sell Product or Service)
+# -----------------------------------------------------------------------------
 <Sell>:
     ScrollView:
         size: root.size
         pos: root.pos
         do_scroll: False, True
-        bar_width: 0
+        bar_width: dp(3)
+
         BoxLayout:
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
-            padding: [dp(20), dp(40), dp(20), dp(100)] 
-            spacing: dp(24)
-            
+            padding: [dp(14), dp(12), dp(14), dp(90)]
+            spacing: dp(14)
+
             EscrowBanner:
-            
+
+            # Mode Selector Toggle (Product vs Service)
             BoxLayout:
                 size_hint_y: None
-                height: dp(50)
-                spacing: dp(15)
+                height: dp(44)
+                padding: dp(3)
+                spacing: dp(4)
                 canvas.before:
                     Color:
-                        rgba: 0.11, 0.12, 0.16, 1
+                        rgba: Theme.SURFACE_PRIMARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
                         radius: [dp(12)]
+                    Color:
+                        rgba: Theme.BORDER_SUBTLE
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                        width: dp(1)
+
                 ToggleButton:
-                    text: '[b]Product[/b]'
+                    text: '[b]Academic Product[/b]'
                     markup: True
                     group: 'main_sell_mode'
                     state: 'down'
+                    font_size: sp(13)
                     allow_no_selection: False
-                    background_color: 0,0,0,0
-                    color: (1,1,1,1) if self.state == 'down' else (0.5,0.5,0.5,1)
+                    background_color: 0, 0, 0, 0
+                    color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
                     on_state: root.is_service_mode = False if self.state == 'down' else True
                     canvas.before:
                         Color:
-                            rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0,0,0,0)
+                            rgba: Theme.PRIMARY if self.state == 'down' else (0, 0, 0, 0)
                         RoundedRectangle:
                             pos: self.pos
                             size: self.size
-                            radius: [dp(12)]
+                            radius: [dp(10)]
+
                 ToggleButton:
-                    text: '[b]Service[/b]'
+                    text: '[b]Freelance Service[/b]'
                     markup: True
                     group: 'main_sell_mode'
+                    font_size: sp(13)
                     allow_no_selection: False
-                    background_color: 0,0,0,0
-                    color: (1,1,1,1) if self.state == 'down' else (0.5,0.5,0.5,1)
+                    background_color: 0, 0, 0, 0
+                    color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
                     canvas.before:
                         Color:
-                            rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0,0,0,0)
+                            rgba: Theme.PRIMARY if self.state == 'down' else (0, 0, 0, 0)
                         RoundedRectangle:
                             pos: self.pos
                             size: self.size
-                            radius: [dp(12)]
-            
+                            radius: [dp(10)]
+
             FormInput:
                 id: title_input
-                title: 'Title'
+                title: 'Listing Title'
                 hint: 'e.g. Organic Chemistry 8th Edition'
                 multilined: False
+
             FormInput:
                 id: subject_input
-                title: 'Subject'
-                hint: 'e.g. Mathematics, History, Biology'
+                title: 'Subject / Department'
+                hint: 'e.g. Mathematics, Computer Science, Biology'
                 multilined: False
+
             FormInput:
                 id: desc_input
-                title: 'Description'
-                hint: 'Provide details about your listing...'
-                height: dp(120)
+                title: 'Item / Service Description'
+                hint: 'Describe condition, syllabus version, or delivery method...'
+                height: dp(110)
                 multilined: True
+
             FormInput:
                 id: price_input
-                title: 'Price'
-                hint: ' 0.00' if not root.is_service_mode else ' 0.00 (Base Rate)'
+                title: 'Price (PHP)'
+                hint: '0.00' if not root.is_service_mode else '0.00 (Base Rate)'
                 multilined: False
-                
-            FloatLayout:
+
+            # Dynamic Configuration Layer
+            BoxLayout:
+                orientation: 'vertical'
                 size_hint_y: None
-                height: dp(160)
-                
-                # LAYER A: PRODUCT SETTINGS
-                BoxLayout:
-                    orientation: 'vertical'
-                    pos_hint: {'x': 0, 'y': 0} if not root.is_service_mode else {'x': 50, 'y': 0}
-                    size_hint: 1, 1
-                    spacing: dp(10)
-                    opacity: 1 if not root.is_service_mode else 0
-                    disabled: True if root.is_service_mode else False
-                    Label:
-                        text: 'Product Type'
-                        bold: True
-                        font_size: sp(14)
-                        size_hint_y: None
-                        height: dp(20)
-                        text_size: self.size
-                        halign: 'left'
-                    ScrollView:
-                        do_scroll: True, False
-                        bar_width: 0
-                        size_hint_y: None
-                        height: dp(40)
-                        BoxLayout:
-                            id: product_type_group
-                            orientation: 'horizontal'
-                            size_hint_x: None
-                            width: self.minimum_width
-                            spacing: dp(8)
-                            SelectionBadge:
-                                group: 'prod_type'
-                                text: 'Textbooks'
-                                width: dp(100)
-                                state: 'down'
-                            SelectionBadge:
-                                group: 'prod_type'
-                                text: 'Notes'
-                                width: dp(80)
-                            SelectionBadge:
-                                group: 'prod_type'
-                                text: 'Guidelines'
-                                width: dp(100)
-                            SelectionBadge:
-                                group: 'prod_type'
-                                text: 'Materials'
-                                width: dp(100)
-                    Label:
-                        text: 'Condition'
-                        bold: True
-                        font_size: sp(14)
-                        size_hint_y: None
-                        height: dp(20)
-                        text_size: self.size
-                        halign: 'left'
-                    ScrollView:
-                        do_scroll: True, False
-                        bar_width: 0
-                        size_hint_y: None
-                        height: dp(40)
-                        BoxLayout:
-                            id: condition_group
-                            orientation: 'horizontal'
-                            size_hint_x: None
-                            width: self.minimum_width
-                            spacing: dp(8)
-                            ToggleButton:
-                                group: 'cond'
-                                state: 'down'
-                                text: 'New'
-                                size_hint_x: None
-                                width: dp(70)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
-                            ToggleButton:
-                                group: 'cond'
-                                text: 'Good'
-                                size_hint_x: None
-                                width: dp(70)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
-                            ToggleButton:
-                                group: 'cond'
-                                text: 'Digital'
-                                size_hint_x: None
-                                width: dp(80)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
-                                        
-                # LAYER B: SERVICE SETTINGS
-                BoxLayout:
-                    orientation: 'vertical'
-                    pos_hint: {'x': 0, 'y': 0} if root.is_service_mode else {'x': 50, 'y': 0}
-                    size_hint: 1, 1
-                    spacing: dp(10)
-                    opacity: 1 if root.is_service_mode else 0
-                    disabled: True if not root.is_service_mode else False
-                    Label:
-                        text: 'Service Type'
-                        bold: True
-                        font_size: sp(14)
-                        size_hint_y: None
-                        height: dp(20)
-                        text_size: self.size
-                        halign: 'left'
-                    ScrollView:
-                        do_scroll: True, False
-                        bar_width: 0
-                        size_hint_y: None
-                        height: dp(40)
-                        BoxLayout:
-                            id: service_type_group
-                            orientation: 'horizontal'
-                            size_hint_x: None
-                            width: self.minimum_width
-                            spacing: dp(8)
-                            SelectionBadge:
-                                group: 'srv_type'
-                                text: 'Tutoring'
-                                width: dp(90)
-                                state: 'down'
-                            SelectionBadge:
-                                group: 'srv_type'
-                                text: 'Writing'
-                                width: dp(80)
-                            SelectionBadge:
-                                group: 'srv_type'
-                                text: 'Career'
-                                width: dp(80)
-                            SelectionBadge:
-                                group: 'srv_type'
-                                text: 'Test Prep'
-                                width: dp(100)
-                    Label:
-                        text: 'Rate Format'
-                        bold: True
-                        font_size: sp(14)
-                        size_hint_y: None
-                        height: dp(20)
-                        text_size: self.size
-                        halign: 'left'
-                    ScrollView:
-                        do_scroll: True, False
-                        bar_width: 0
-                        size_hint_y: None
-                        height: dp(40)
-                        BoxLayout:
-                            id: rate_group
-                            orientation: 'horizontal'
-                            size_hint_x: None
-                            width: self.minimum_width
-                            spacing: dp(8)
-                            ToggleButton:
-                                group: 'rate'
-                                state: 'down'
-                                text: '/hr'
-                                size_hint_x: None
-                                width: dp(60)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
-                            ToggleButton:
-                                group: 'rate'
-                                text: '/week'
-                                size_hint_x: None
-                                width: dp(80)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
-                            ToggleButton:
-                                group: 'rate'
-                                text: '/month'
-                                size_hint_x: None
-                                width: dp(90)
-                                background_color: 0,0,0,0
-                                canvas.before:
-                                    Color:
-                                        rgba: (0.42, 0.35, 0.88, 0.2) if self.state == 'down' else (1,1,1,0.05)
-                                    RoundedRectangle:
-                                        pos: self.pos
-                                        size: self.size
-                                        radius: [dp(12)]
+                height: dp(140)
+                spacing: dp(8)
+
+                Label:
+                    text: ('Product Category' if not root.is_service_mode else 'Service Category')
+                    font_size: sp(12)
+                    bold: True
+                    color: Theme.TEXT_SECONDARY
+                    size_hint_y: None
+                    height: dp(18)
+                    text_size: self.size
+                    halign: 'left'
+
+                ScrollView:
+                    do_scroll: True, False
+                    bar_width: 0
+                    size_hint_y: None
+                    height: dp(38)
+
+                    BoxLayout:
+                        id: product_type_group
+                        orientation: 'horizontal'
+                        size_hint_x: None
+                        width: self.minimum_width
+                        spacing: dp(8)
+                        opacity: 1 if not root.is_service_mode else 0
+                        disabled: True if root.is_service_mode else False
+
+                        SelectionBadge:
+                            group: 'prod_type'
+                            text: 'Textbooks'
+                            width: dp(94)
+                            state: 'down'
+                        SelectionBadge:
+                            group: 'prod_type'
+                            text: 'Notes'
+                            width: dp(70)
+                        SelectionBadge:
+                            group: 'prod_type'
+                            text: 'Guidelines'
+                            width: dp(96)
+                        SelectionBadge:
+                            group: 'prod_type'
+                            text: 'Materials'
+                            width: dp(86)
+
+                Label:
+                    text: ('Item Condition' if not root.is_service_mode else 'Rate Billing Format')
+                    font_size: sp(12)
+                    bold: True
+                    color: Theme.TEXT_SECONDARY
+                    size_hint_y: None
+                    height: dp(18)
+                    text_size: self.size
+                    halign: 'left'
+
+                ScrollView:
+                    do_scroll: True, False
+                    bar_width: 0
+                    size_hint_y: None
+                    height: dp(38)
+
+                    BoxLayout:
+                        id: condition_group
+                        orientation: 'horizontal'
+                        size_hint_x: None
+                        width: self.minimum_width
+                        spacing: dp(8)
+
+                        SelectionBadge:
+                            group: 'cond'
+                            state: 'down'
+                            text: 'New' if not root.is_service_mode else '/hr'
+                            width: dp(68)
+                        SelectionBadge:
+                            group: 'cond'
+                            text: 'Good' if not root.is_service_mode else '/week'
+                            width: dp(78)
+                        SelectionBadge:
+                            group: 'cond'
+                            text: 'Digital' if not root.is_service_mode else '/month'
+                            width: dp(84)
+
             PrimaryButton:
                 id: publish_btn
                 text: '[b]Publish Listing[/b]'
                 on_release: root.add_product()
 
-# -------------------------------
-# TAB: Freelance (Service)
-# -------------------------------
+# -----------------------------------------------------------------------------
+# TAB 4: Freelance Services (Tutoring, Review, Project Assistance)
+# -----------------------------------------------------------------------------
 <Service>:
     BoxLayout:
         size: root.size
         pos: root.pos
         orientation: 'vertical'
-        spacing: dp(5)
-        Label:
-            size_hint_y: 0.01
-        BoxLayout:
-            size_hint: 0.95, None
-            height: dp(50)
-            pos_hint: {'center_x': 0.5}
-            padding: [0, dp(5), 0, dp(5)]
-            BoxLayout:
-                size_hint_y: None
-                height: self.parent.height
-                padding: [dp(15), 0]
-                canvas.before:
-                    Color:
-                        rgba: 0.15, 0.16, 0.22, 1
-                    RoundedRectangle:
-                        pos: self.pos
-                        size: self.size
-                        radius: [dp(15)]
-                TextInput:
-                    id: search_bar
-                    hint_text: 'Search for tutors, writers, guides...'
-                    size_hint_y: None
-                    height: self.minimum_height
-                    pos_hint: {'center_y': 0.5}
-                    background_normal: ''
-                    background_active: ''
-                    background_color: 0, 0, 0, 0
-                    foreground_color: 1, 1, 1, 1
-                    hint_text_color: 0.5, 0.5, 0.5, 1
-                    multiline: False
-                    padding: [0, 0]
-                    on_text: root.filter_services()
+        padding: [dp(14), dp(10), dp(14), 0]
+        spacing: dp(10)
+
+        # Search Bar
         BoxLayout:
             size_hint_y: None
-            height: dp(60)
-            pos_hint: {'center_x': 0.5}
+            height: dp(46)
+            padding: [dp(14), dp(2)]
             spacing: dp(10)
-            orientation: 'horizontal'
-            padding: [0, dp(10), 0, dp(10)]
-            ScrollView:
-                size_hint_y: None
-                height: dp(40)
+            canvas.before:
+                Color:
+                    rgba: Theme.SURFACE_INPUT
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(12)]
+                Color:
+                    rgba: Theme.BORDER_MEDIUM
+                Line:
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                    width: dp(1)
+
+            Image:
+                source: 'assets/service_normal.png'
+                size_hint: None, None
+                size: dp(18), dp(18)
                 pos_hint: {'center_y': 0.5}
-                do_scroll: True, False
-                bar_width: 0
-                scroll_timeout: 250
-                scroll_distance: dp(20)
-                BoxLayout:
-                    orientation: 'horizontal'
-                    size_hint_x: None
-                    width: self.minimum_width
-                    padding: [dp(20), 0]
-                    spacing: dp(10)
-                    ToggleButton:
-                        group: 'services'
-                        state: 'down'
-                        text: 'All'
-                        size_hint_x: None
-                        width: dp(60)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('All')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'services'
-                        text: 'Tutoring'
-                        size_hint_x: None
-                        width: dp(90)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Tutoring')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'services'
-                        text: 'Writing'
-                        size_hint_x: None
-                        width: dp(80)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Writing')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'services'
-                        text: 'Career'
-                        size_hint_x: None
-                        width: dp(80)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Career')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
-                    ToggleButton:
-                        group: 'services'
-                        text: 'Test Prep'
-                        size_hint_x: None
-                        width: dp(100)
-                        font_size: sp(14)
-                        bold: True
-                        background_color: 0,0,0,0
-                        color: (1, 1, 1, 1) if self.state == 'down' else (1, 1, 1, 0.5)
-                        on_release: root.set_category('Test Prep')
-                        canvas.before:
-                            Color:
-                                rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.13, 0.18, 1)
-                            RoundedRectangle:
-                                size: self.size
-                                pos: self.pos
-                                radius: [dp(20)]
+                color: Theme.TEXT_MUTED
+
+            TextInput:
+                id: search_bar
+                hint_text: 'Search tutoring, writing assistance, review...'
+                hint_text_color: Theme.TEXT_DISABLED
+                foreground_color: Theme.TEXT_PRIMARY
+                cursor_color: Theme.PRIMARY_LIGHT
+                background_color: 0, 0, 0, 0
+                font_size: sp(13)
+                multiline: False
+                padding: [0, dp(12)]
+                pos_hint: {'center_y': 0.5}
+                on_text: root.filter_services()
+
+            Button:
+                text: '✕'
+                font_size: sp(14)
+                bold: True
+                size_hint: None, None
+                size: (dp(24), dp(24)) if search_bar.text else (dp(0), dp(0))
+                opacity: 1 if search_bar.text else 0
+                disabled: not bool(search_bar.text)
+                pos_hint: {'center_y': 0.5}
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_MUTED
+                on_release: search_bar.text = ''
+
+        # Category Filter Pills
+        ScrollView:
+            size_hint_y: None
+            height: dp(38)
+            do_scroll: True, False
+            bar_width: 0
+
+            BoxLayout:
+                orientation: 'horizontal'
+                size_hint_x: None
+                width: self.minimum_width
+                spacing: dp(8)
+
+                SelectionBadge:
+                    group: 'services'
+                    state: 'down'
+                    text: 'All'
+                    width: dp(54)
+                    on_release: root.set_category('All')
+
+                SelectionBadge:
+                    group: 'services'
+                    text: 'Tutoring'
+                    width: dp(84)
+                    on_release: root.set_category('Tutoring')
+
+                SelectionBadge:
+                    group: 'services'
+                    text: 'Writing'
+                    width: dp(78)
+                    on_release: root.set_category('Writing')
+
+                SelectionBadge:
+                    group: 'services'
+                    text: 'Career'
+                    width: dp(76)
+                    on_release: root.set_category('Career')
+
+                SelectionBadge:
+                    group: 'services'
+                    text: 'Test Prep'
+                    width: dp(90)
+                    on_release: root.set_category('Test Prep')
+
+        # Services Feed
         ScrollView:
             id: scroll
             do_scroll: False, True
+            bar_width: dp(3)
             BoxLayout:
                 id: dynamic_service
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
-                spacing: dp(15)
-                padding: [0, dp(10), 0, dp(100)]
-        Label:
-            size_hint_y: 0.01
+                spacing: dp(10)
+                padding: [0, dp(4), 0, dp(80)]
 
-# -------------------------------
-# TAB: Status & Account Menu
-# -------------------------------
+# -----------------------------------------------------------------------------
+# TAB 5: Status / Menu Hub (Sub-screens: profile, inbox, wallet, settings)
+# -----------------------------------------------------------------------------
 <Status>:
-    canvas.before:
-        Color:
-            rgba: 0,0,0,0
-        Rectangle:
-            pos: self.pos
-            size: self.size
     ScreenManager:
         size: root.size
         pos: root.pos
         id: screenmanager
+
+        # Sub-screen 1: Menu Overview
         Screen:
             name: 'menu'
-            BoxLayout:
-                orientation: 'vertical'
-                size: root.size
-                pos: root.pos
-                ScrollView:
-                    do_scroll: False, True
-                    bar_width: 0
+            ScrollView:
+                do_scroll: False, True
+                bar_width: dp(3)
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: [dp(14), dp(14), dp(14), dp(80)]
+                    spacing: dp(18)
+
+                    # Student Profile Header Card
+                    BoxLayout:
+                        orientation: 'vertical'
+                        size_hint_y: None
+                        height: dp(170)
+                        padding: dp(16)
+                        spacing: dp(8)
+                        canvas.before:
+                            Color:
+                                rgba: Theme.SURFACE_PRIMARY
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(16)]
+                            Color:
+                                rgba: Theme.BORDER_SUBTLE
+                            Line:
+                                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                                width: dp(1)
+
+                        FloatLayout:
+                            size_hint: None, None
+                            size: dp(64), dp(64)
+                            pos_hint: {'center_x': 0.5}
+                            canvas.before:
+                                Color:
+                                    rgba: Theme.SURFACE_SECONDARY
+                                Ellipse:
+                                    pos: self.pos
+                                    size: self.size
+                            Label:
+                                text: f'[b]{root.initial}[/b]'
+                                markup: True
+                                font_size: sp(24)
+                                color: Theme.PRIMARY_LIGHT
+                                pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
+                        Label:
+                            text: f'[b]{root.full_name}[/b]'
+                            markup: True
+                            font_size: sp(17)
+                            color: Theme.TEXT_PRIMARY
+                            size_hint_y: None
+                            height: dp(24)
+                            halign: 'center'
+
+                        Label:
+                            text: f'{root.email}'
+                            font_size: sp(12)
+                            color: Theme.TEXT_MUTED
+                            size_hint_y: None
+                            height: dp(18)
+                            halign: 'center'
+
+                        # Badges Row (Verified Student & Rating)
+                        BoxLayout:
+                            size_hint: None, None
+                            height: dp(26)
+                            width: self.minimum_width
+                            pos_hint: {'center_x': 0.5}
+                            spacing: dp(10)
+
+                            BoxLayout:
+                                size_hint_x: None
+                                width: dp(96)
+                                padding: [dp(8), dp(4)]
+                                spacing: dp(5)
+                                canvas.before:
+                                    Color:
+                                        rgba: Theme.SUCCESS_BG
+                                    RoundedRectangle:
+                                        pos: self.pos
+                                        size: self.size
+                                        radius: [dp(13)]
+                                Image:
+                                    source: 'assets/green_shield.png'
+                                    size_hint: None, None
+                                    size: dp(13), dp(13)
+                                    pos_hint: {'center_y': 0.5}
+                                Label:
+                                    text: 'Verified'
+                                    color: Theme.SUCCESS
+                                    font_size: sp(11)
+                                    bold: True
+
+                            BoxLayout:
+                                size_hint_x: None
+                                width: dp(76)
+                                padding: [dp(8), dp(4)]
+                                spacing: dp(5)
+                                canvas.before:
+                                    Color:
+                                        rgba: Theme.WARNING_BG
+                                    RoundedRectangle:
+                                        pos: self.pos
+                                        size: self.size
+                                        radius: [dp(13)]
+                                Image:
+                                    source: 'assets/star.png'
+                                    size_hint: None, None
+                                    size: dp(13), dp(13)
+                                    pos_hint: {'center_y': 0.5}
+                                    color: Theme.WARNING
+                                Label:
+                                    text: f'{root.rating} / 5'
+                                    color: Theme.WARNING
+                                    font_size: sp(11)
+                                    bold: True
+
+                    # Navigation Menu Options
                     BoxLayout:
                         orientation: 'vertical'
                         size_hint_y: None
                         height: self.minimum_height
-                        padding: dp(20)
-                        spacing: dp(30)
-                        BoxLayout:
-                            orientation: 'vertical'
-                            size_hint_y: None
-                            height: self.minimum_height
-                            spacing: dp(10)
-                            FloatLayout:
-                                size_hint: None, None
-                                size: dp(100), dp(100)
-                                pos_hint: {'center_x': 0.5}
-                                canvas.before:
-                                    Color:
-                                        rgba: 0.12, 0.13, 0.20, 1
-                                    Ellipse:
-                                        pos: self.pos
-                                        size: self.size
-                                Label:
-                                    text: f'[b]{root.initial}[/b]'
-                                    markup: True
-                                    font_size: sp(36)
-                                    color: 0.4, 0.31, 0.85, 1 
-                                    pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                                FloatLayout:
-                                    size_hint: None, None
-                                    size: dp(32), dp(32)
-                                    pos_hint: {'right': 1.0, 'y': 0}
-                                    canvas.before:
-                                        Color:
-                                            rgba: 0.4, 0.31, 0.85, 1
-                                        Ellipse:
-                                            pos: self.pos
-                                            size: self.size
-                                    Image:
-                                        source: 'assets/camera.png'
-                                        size_hint: 0.5, 0.5
-                                        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                            Label:
-                                text: f'[b]{root.full_name}[/b]'
-                                markup: True
-                                font_size: sp(22)
-                                size_hint_y: None
-                                height: dp(30)
-                                color: 1, 1, 1, 1
-                            Label:
-                                text: f'{root.email}' 
-                                font_size: sp(14)
-                                size_hint_y: None
-                                height: dp(20)
-                                color: 0.6, 0.6, 0.6, 1
-                            BoxLayout:
-                                orientation: 'horizontal'
-                                size_hint: None, None
-                                height: dp(35)
-                                width: self.minimum_width
-                                pos_hint: {'center_x': 0.5}
-                                spacing: dp(10)
-                                BoxLayout:
-                                    size_hint_x: None
-                                    width: dp(95)
-                                    padding: [dp(10), dp(5), dp(10), dp(5)]
-                                    spacing: dp(5)
-                                    canvas.before:
-                                        Color:
-                                            rgba: 0.10, 0.15, 0.15, 1
-                                        RoundedRectangle:
-                                            pos: self.pos
-                                            size: self.size
-                                            radius: [dp(15)]
-                                        Color:
-                                            rgba: 0.2, 0.8, 0.4, 0.5 
-                                        Line:
-                                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(15)]
-                                            width: dp(1)
-                                    Image:
-                                        source: 'assets/green_shield.png'
-                                        size_hint_x: None
-                                        width: dp(15)
-                                    Label:
-                                        text: 'Verified'
-                                        color: 0.2, 0.8, 0.4, 1
-                                        font_size: sp(12)
-                                        bold: True
-                                BoxLayout:
-                                    size_hint_x: None
-                                    width: dp(75)
-                                    padding: [dp(10), dp(5), dp(10), dp(5)]
-                                    spacing: dp(5)
-                                    canvas.before:
-                                        Color:
-                                            rgba: 0.15, 0.12, 0.20, 1 
-                                        RoundedRectangle:
-                                            pos: self.pos
-                                            size: self.size
-                                            radius: [dp(15)]
-                                        Color:
-                                            rgba: 0.4, 0.31, 0.85, 0.5 
-                                        Line:
-                                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(15)]
-                                            width: dp(1)
-                                    Image:
-                                        source: 'assets/star.png'
-                                        size_hint_x: None
-                                        width: dp(15)
-                                    Label:
-                                        text: root.rating
-                                        color: 0.4, 0.31, 0.85, 1
-                                        font_size: sp(12)
-                                        bold: True
-                        BoxLayout:
-                            orientation: 'vertical'
-                            size_hint_y: None
-                            height: self.minimum_height
-                            spacing: dp(5)
-                            MenuItem:
-                                icon_source: 'assets/profile.png'
-                                text: 'My Profile'
-                                on_release: 
-                                    screenmanager.current = 'profile'
-                                    screenmanager.get_screen('profile').children[0].load_info()
-                                    root.parent.parent.parent.parent.ids.label1.text = '[b]MY PROFILE[/b]'
-                                    root.parent.parent.parent.parent.ids.label2.text = 'view your details'
-                                    root.parent.parent.parent.parent.ids.back_btn.opacity = 1
-                                    root.parent.parent.parent.parent.ids.back_btn.disabled = False
-                                    app.root.get_screen('main').toggle_footer(False)
-                            MenuItem:
-                                icon_source: 'assets/chat.png'
-                                text: 'Inbox'
-                                badge_count: app.unread_count
-                                on_release: 
-                                    screenmanager.current = 'inbox'
-                                    screenmanager.get_screen('inbox').children[0].load_hub_data()
-                                    root.parent.parent.parent.parent.ids.label1.text = '[b]INBOX[/b]'
-                                    root.parent.parent.parent.parent.ids.label2.text = 'Your active conversations'
-                                    root.parent.parent.parent.parent.ids.back_btn.opacity = 1
-                                    root.parent.parent.parent.parent.ids.back_btn.disabled = False
-                                    app.root.get_screen('main').toggle_footer(False)
-                            MenuItem:
-                                icon_source: 'assets/wallet.png'
-                                text: 'Wallet'
-                                on_release: 
-                                    screenmanager.current = 'wallet'
-                                    root.parent.parent.parent.parent.ids.label1.text = '[b]WALLET[/b]'
-                                    screenmanager.get_screen('wallet').children[0].load_balance()
-                                    root.parent.parent.parent.parent.ids.label2.text = 'manage your funds'
-                                    root.parent.parent.parent.parent.ids.back_btn.opacity = 1
-                                    root.parent.parent.parent.parent.ids.back_btn.disabled = False
-                                    app.root.get_screen('main').toggle_footer(False)
-                            MenuItem:
-                                icon_source: 'assets/settings.png'
-                                text: 'Settings'
-                                on_release: 
-                                    screenmanager.current = 'settings'
-                                    root.parent.parent.parent.parent.ids.label1.text = '[b]SETTINGS[/b]'
-                                    root.parent.parent.parent.parent.ids.label2.text = 'manage your preferences'
-                                    root.parent.parent.parent.parent.ids.back_btn.opacity = 1
-                                    root.parent.parent.parent.parent.ids.back_btn.disabled = False
-                                    app.root.get_screen('main').toggle_footer(False)
-                            MenuItem:
-                                icon_source: 'assets/logout.png'
-                                text: 'Sign Out'
-                                text_color: 0.8, 0.2, 0.2, 1 
-                                icon_bg_color: 0.15, 0.05, 0.05, 1 
-                                on_release: 
-                                    screenmanager.current = 'logout'
-                                    root.parent.parent.parent.parent.ids.label1.text = '[b]SIGN OUT[/b]'
-                                    root.parent.parent.parent.parent.ids.label2.text = 'disconnect securely'
-                                    root.parent.parent.parent.parent.ids.back_btn.opacity = 1
-                                    root.parent.parent.parent.parent.ids.back_btn.disabled = False
-                                    app.root.get_screen('main').toggle_footer(False)
+                        spacing: dp(8)
+
+                        MenuItem:
+                            icon_source: 'assets/profile.png'
+                            text: 'My Student Profile'
+                            on_release: app.root.get_screen('main').navigate_to_sub('profile', '[b]MY PROFILE[/b]', 'view and update account details')
+
+                        MenuItem:
+                            icon_source: 'assets/chat.png'
+                            text: 'Inbox & Purchases'
+                            badge_count: app.unread_count
+                            on_release: app.root.get_screen('main').navigate_to_sub('inbox', '[b]INBOX[/b]', 'active messages and escrow orders')
+
+                        MenuItem:
+                            icon_source: 'assets/wallet.png'
+                            text: 'Campus Wallet'
+                            on_release: app.root.get_screen('main').navigate_to_sub('wallet', '[b]WALLET[/b]', 'deposit, withdraw, and transaction ledger')
+
+                        MenuItem:
+                            icon_source: 'assets/settings.png'
+                            text: 'Platform Settings'
+                            on_release: app.root.get_screen('main').navigate_to_sub('settings', '[b]SETTINGS[/b]', 'cache, notifications & connection')
+
+                        MenuItem:
+                            icon_source: 'assets/logout.png'
+                            text: 'Sign Out'
+                            text_color: Theme.DANGER
+                            icon_bg_color: Theme.DANGER_BG
+                            on_release: app.root.get_screen('main').navigate_to_sub('logout', '[b]SIGN OUT[/b]', 'disconnect securely')
+
+        # Sub-screen 2: Student Profile Details
         Screen:
             name: 'profile'
             Profile:
-                size: root.size
-                pos: root.pos
+
+        # Sub-screen 3: Inbox, Purchases & Subscriptions Hub
         Screen:
             name: 'inbox'
             InboxScreen:
+
+        # Sub-screen 4: Chat Negotiation Thread
         Screen:
             name: 'chatbox'
             ChatBox:
-                size: root.size
-                pos: root.pos
+
+        # Sub-screen 5: Platform Settings
         Screen:
             name: 'settings'
             UserSettings:
+
+        # Sub-screen 6: Campus Wallet
         Screen:
             name: 'wallet'
             Wallet:
-                size: root.size
-                pos: root.pos
+
+        # Sub-screen 7: Sign Out Confirmation
         Screen:
             name: 'logout'
             LogOut:
-                size: root.size
-                pos: root.pos
 
-# ==========================================
-# DOMAIN: SUB-SCREENS & PAGES
-# ==========================================
-
-# -------------------------------
-# PAGE: Profile UI Elements
-# -------------------------------
-<ProfileDataTile@BoxLayout>:
-    orientation: 'horizontal'
-    size_hint_y: None
-    height: dp(80) 
-    padding: [dp(15), 0]
-    spacing: dp(15)
-    canvas.before:
-        Color:
-            rgba: 0.11, 0.12, 0.16, 1
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: [dp(15)]
-    icon_source: ''
-    title: ''
-    subtitle: ''
-    FloatLayout:
-        size_hint: None, None
-        size: dp(50), dp(50)
-        pos_hint: {'center_y': 0.5}
-        canvas.before:
-            Color:
-                rgba: 0.12, 0.13, 0.20, 1
-            RoundedRectangle:
-                pos: self.pos
-                size: self.size
-                radius: [dp(10)]
-        Image:
-            id: tile_icon
-            source: root.icon_source
-            size_hint: 0.6, 0.6
-            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-    BoxLayout:
-        orientation: 'vertical'
-        spacing: dp(5)
-        pos_hint: {'center_y': 0.5}
-        Label:
-            text: root.title
-            id: title_lbl
-            font_size: sp(16)
-            bold: True
-            color: 1, 1, 1, 1
-            text_size: self.size
-            halign: 'left'
-            valign: 'bottom'
-        Label:
-            text: root.subtitle
-            id: subtitle_lbl
-            font_size: sp(13)
-            color: 0.7, 0.7, 0.7, 1
-            text_size: self.size
-            halign: 'left'
-            valign: 'top'
-            shorten: True
-            shorten_from: 'right'
-
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: Profile View
+# -----------------------------------------------------------------------------
 <Profile>:
-    size: root.size
-    pos: root.pos
     orientation: 'vertical'
-    padding: [dp(20), dp(5), dp(20), dp(20)]
-    spacing: dp(15)
     ScrollView:
         do_scroll: False, True
-        bar_width: 0
-        scroll_timeout: 250
-        scroll_distance: dp(20)
+        bar_width: dp(3)
         BoxLayout:
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
-            spacing: dp(15)
+            padding: [dp(14), dp(12), dp(14), dp(80)]
+            spacing: dp(12)
+
+            # Profile Summary Banner
             BoxLayout:
                 orientation: 'vertical'
                 size_hint_y: None
-                height: dp(160)
-                spacing: dp(5)
+                height: dp(140)
+                padding: dp(16)
+                spacing: dp(8)
+                canvas.before:
+                    Color:
+                        rgba: Theme.SURFACE_PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(16)]
+                    Color:
+                        rgba: Theme.BORDER_SUBTLE
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                        width: dp(1)
+
                 FloatLayout:
                     size_hint: None, None
-                    size: dp(90), dp(90)
+                    size: dp(54), dp(54)
                     pos_hint: {'center_x': 0.5}
                     canvas.before:
                         Color:
-                            rgba: 0.12, 0.13, 0.20, 1
+                            rgba: Theme.PRIMARY_GLOW
                         Ellipse:
                             pos: self.pos
                             size: self.size
@@ -1527,1037 +1314,1259 @@
                         id: initial_label
                         text: '[b]-[/b]'
                         markup: True
-                        font_size: sp(32)
-                        color: 0.43, 0.33, 0.85, 1
+                        font_size: sp(22)
+                        color: Theme.PRIMARY_LIGHT
                         pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
                 Label:
                     id: display_name_label
-                    text: '[b]Loading...[/b]'
+                    text: '[b]Student User[/b]'
                     markup: True
-                    font_size: sp(22)
+                    font_size: sp(17)
+                    color: Theme.TEXT_PRIMARY
                     size_hint_y: None
-                    height: dp(30)
-                Label:
-                    id: display_email_label 
-                    text: '...'
-                    font_size: sp(14)
-                    color: 0.6, 0.6, 0.6, 1
-                    size_hint_y: None
-                    height: dp(20)
-            BoxLayout:
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-                spacing: dp(10)
-                ProfileDataTile:
-                    id: tile_email
-                    icon_source: 'assets/email.png'
-                    title: 'Email'
-                    subtitle: 'loading...'
-                ProfileDataTile:
-                    id: tile_role
-                    icon_source: 'assets/school.png'
-                    title: 'Role'
-                    subtitle: 'loading...'
-                ProfileDataTile:
-                    id: tile_age
-                    icon_source: 'assets/age.png' 
-                    title: 'Age'
-                    subtitle: 'loading...'
-                ProfileDataTile:
-                    id: tile_birthday
-                    icon_source: 'assets/birthday.png' 
-                    title: 'Birthday'
-                    subtitle: 'loading...'
-                ProfileDataTile:
-                    id: tile_location
-                    icon_source: 'assets/location.png' 
-                    title: 'Location'
-                    subtitle: 'loading...'
-            Label:
-                size_hint_y: None
-                height: dp(15)
-            EditProfileButton:
-                text: 'Edit Profile'
-                on_release: root.open_edit_modal()
+                    height: dp(24)
+                    halign: 'center'
 
-# -------------------------------
-# PAGE: Inbox & Chat UI
-# -------------------------------
+                Label:
+                    id: display_email_label
+                    text: 'email@university.edu.ph'
+                    font_size: sp(12)
+                    color: Theme.TEXT_MUTED
+                    size_hint_y: None
+                    height: dp(18)
+                    halign: 'center'
+
+            # Edit Profile Trigger Button
+            Button:
+                text: '[b]Edit Profile Information[/b]'
+                markup: True
+                font_size: sp(13)
+                size_hint_y: None
+                height: dp(44)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release: root.open_edit_modal()
+                canvas.before:
+                    Color:
+                        rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(10)]
+
+            Label:
+                text: '[b]ACCOUNT DETAILS[/b]'
+                markup: True
+                font_size: sp(12)
+                color: Theme.TEXT_SECONDARY
+                size_hint_y: None
+                height: dp(24)
+                text_size: self.size
+                halign: 'left'
+
+            ProfileDataTile:
+                id: tile_email
+                icon_source: 'assets/email_white.png'
+                title: 'University Email'
+                subtitle: 'Not set'
+
+            ProfileDataTile:
+                id: tile_role
+                icon_source: 'assets/school.png'
+                title: 'Academic Standing'
+                subtitle: 'Not set'
+
+            ProfileDataTile:
+                id: tile_age
+                icon_source: 'assets/age.png'
+                title: 'Age'
+                subtitle: 'Not set'
+
+            ProfileDataTile:
+                id: tile_birthday
+                icon_source: 'assets/birthday.png'
+                title: 'Birthday'
+                subtitle: 'Not set'
+
+            ProfileDataTile:
+                id: tile_location
+                icon_source: 'assets/location.png'
+                title: 'Campus Dorm / Residence'
+                subtitle: 'Not set'
+
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: Inbox & Escrow Hub Screen
+# -----------------------------------------------------------------------------
 <InboxScreen>:
     orientation: 'vertical'
-    padding: [dp(20), dp(5), dp(20), dp(20)]
-    spacing: dp(15)
+    padding: [dp(14), dp(10), dp(14), 0]
+    spacing: dp(10)
+
+    # Segmented Sub-Tab Switcher
     BoxLayout:
         size_hint_y: None
-        height: dp(40)
-        spacing: dp(8)
+        height: dp(42)
+        padding: dp(3)
+        spacing: dp(4)
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(12)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                width: dp(1)
+
         ToggleButton:
-            text: 'Chats'
+            text: '[b]Messages[/b]'
+            markup: True
             group: 'hub_tabs'
             state: 'down'
             font_size: sp(12)
-            background_color: 0,0,0,0
-            color: (1,1,1,1) if self.state == 'down' else (1,1,1,0.5)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
             on_release: root.switch_tab('chats')
             canvas.before:
                 Color:
-                    rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.12, 0.16, 1)
+                    rgba: Theme.PRIMARY if self.state == 'down' else (0, 0, 0, 0)
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
                     radius: [dp(10)]
+
         ToggleButton:
-            text: 'Products'
+            text: '[b]Purchases[/b]'
+            markup: True
             group: 'hub_tabs'
             font_size: sp(12)
-            background_color: 0,0,0,0
-            color: (1,1,1,1) if self.state == 'down' else (1,1,1,0.5)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
             on_release: root.switch_tab('products')
             canvas.before:
                 Color:
-                    rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.12, 0.16, 1)
+                    rgba: Theme.PRIMARY if self.state == 'down' else (0, 0, 0, 0)
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
                     radius: [dp(10)]
+
         ToggleButton:
-            text: 'Subs'
+            text: '[b]Bookings[/b]'
+            markup: True
             group: 'hub_tabs'
             font_size: sp(12)
-            background_color: 0,0,0,0
-            color: (1,1,1,1) if self.state == 'down' else (1,1,1,0.5)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
             on_release: root.switch_tab('subs')
             canvas.before:
                 Color:
-                    rgba: (0.42, 0.35, 0.88, 1) if self.state == 'down' else (0.11, 0.12, 0.16, 1)
+                    rgba: Theme.PRIMARY if self.state == 'down' else (0, 0, 0, 0)
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
                     radius: [dp(10)]
+
     ScrollView:
         do_scroll: False, True
-        bar_width: 0
+        bar_width: dp(3)
         BoxLayout:
             id: hub_list
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
             spacing: dp(10)
+            padding: [0, dp(4), 0, dp(80)]
 
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: ChatBox Negotiation View
+# -----------------------------------------------------------------------------
 <ChatBox>:
-    size: root.size
-    pos: root.pos
     orientation: 'vertical'
+    padding: [dp(14), dp(8), dp(14), dp(8)]
+    spacing: dp(8)
+
+    # Chat Partner Header Bar
     BoxLayout:
         size_hint_y: None
-        height: dp(60)
-        padding: dp(10)
-        spacing: dp(10)
+        height: dp(54)
+        padding: [dp(12), dp(6)]
+        spacing: dp(12)
         canvas.before:
             Color:
-                rgba: 0.11, 0.12, 0.16, 1
-            Rectangle:
+                rgba: Theme.SURFACE_PRIMARY
+            RoundedRectangle:
                 pos: self.pos
                 size: self.size
+                radius: [dp(12)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                width: dp(1)
+
         FloatLayout:
             size_hint: None, None
-            size: dp(40), dp(40)
+            size: dp(38), dp(38)
+            pos_hint: {'center_y': 0.5}
             canvas.before:
                 Color:
-                    rgba: 0.15, 0.12, 0.25, 1
+                    rgba: Theme.PRIMARY_GLOW
                 Ellipse:
                     pos: self.pos
                     size: self.size
             Label:
                 id: chat_header_initials
-                text: '[b]-[/b]'
-                markup: True
-                font_size: sp(16)
-                color: 0.43, 0.33, 0.85, 1
+                text: 'U'
+                font_size: sp(14)
+                bold: True
+                color: Theme.PRIMARY_LIGHT
                 pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
         BoxLayout:
             orientation: 'vertical'
+            pos_hint: {'center_y': 0.5}
             Label:
                 id: chat_header_name
-                text: '[b]User[/b]'
+                text: f'[b]{root.target_user}[/b]'
                 markup: True
+                font_size: sp(14)
+                color: Theme.TEXT_PRIMARY
                 text_size: self.size
                 halign: 'left'
-                valign: 'bottom'
             Label:
-                text: 'Online'
-                color: 0.2, 0.8, 0.4, 1
-                font_size: sp(12)
+                text: 'Campus Trade Direct Message'
+                font_size: sp(11)
+                color: Theme.TEXT_MUTED
                 text_size: self.size
                 halign: 'left'
-                valign: 'top'
+
+    # Chat Message Thread
     ScrollView:
         id: chat_scroll
         do_scroll: False, True
-        scroll_timeout: 250
-        scroll_distance: dp(20)
+        bar_width: dp(3)
         BoxLayout:
             id: chat_history
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
-            padding: dp(15)
-            spacing: dp(15)
+            spacing: dp(8)
+            padding: [0, dp(6)]
+
+    # Bottom Message Input Bar
     BoxLayout:
         size_hint_y: None
-        height: dp(70)
-        padding: dp(15)
-        spacing: dp(10)
-        canvas.before:
-            Color:
-                rgba: 0.11, 0.12, 0.16, 1
-            Rectangle:
-                pos: self.pos
-                size: self.size
-        IconButton:
-            size_hint_x: None
-            width: dp(30)
-            icon_source: 'assets/attach.png'
-            icon_size_hint: 0.8, 0.8
-            on_release: print("Attach file triggered")
+        height: dp(48)
+        spacing: dp(8)
+
         TextInput:
             id: chat_input
-            hint_text: 'Type a message...'
-            background_color: 0,0,0,0
-            foreground_color: 1,1,1,1
-            hint_text_color: 0.5, 0.5, 0.5, 1
+            hint_text: 'Type your message...'
+            hint_text_color: Theme.TEXT_DISABLED
+            foreground_color: Theme.TEXT_PRIMARY
+            cursor_color: Theme.PRIMARY_LIGHT
+            background_color: 0, 0, 0, 0
+            font_size: sp(13)
             multiline: False
-            padding: [dp(15), dp(10)]
+            padding: [dp(14), dp(12)]
+            canvas.before:
+                Color:
+                    rgba: Theme.SURFACE_INPUT
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(12)]
+                Color:
+                    rgba: Theme.BORDER_MEDIUM
+                Line:
+                    rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+                    width: dp(1)
+
         SendButton:
-            size_hint_x: None
-            width: dp(50)
+            size_hint: None, None
+            size: dp(48), dp(48)
             on_release: root.send_new_message()
 
-# -------------------------------
-# PAGE: Wallet UI
-# -------------------------------
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: Campus Wallet (Balance & Transactions)
+# -----------------------------------------------------------------------------
 <Wallet>:
-    size: root.size
-    pos: root.pos
     orientation: 'vertical'
-    padding: [dp(20), dp(5), dp(20), dp(20)]
-    spacing: dp(15)
     ScrollView:
         do_scroll: False, True
-        bar_width: 0
+        bar_width: dp(3)
         BoxLayout:
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
-            spacing: dp(25)
+            spacing: dp(16)
+            padding: [dp(14), dp(14), dp(14), dp(80)]
+
+            # Available Balance Card
             BoxLayout:
                 orientation: 'vertical'
                 size_hint_y: None
                 height: dp(230)
                 padding: dp(20)
+                spacing: dp(8)
                 canvas.before:
                     Color:
-                        rgba: 0.43, 0.33, 0.85, 1
+                        rgba: Theme.SURFACE_PRIMARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
-                        radius: [dp(20)]
+                        radius: [dp(16)]
+                    Color:
+                        rgba: Theme.PRIMARY_GLOW
+                    Line:
+                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                        width: dp(1.5)
+
                 Label:
-                    text: 'Available Balance'
-                    font_size: sp(14)
+                    text: 'AVAILABLE CAMPUS BALANCE'
+                    font_size: sp(11)
+                    color: Theme.TEXT_MUTED
                     size_hint_y: None
-                    height: dp(20)
+                    height: dp(16)
                     text_size: self.size
                     halign: 'left'
+
                 Label:
                     id: balance_label
                     text: f'[b]₱{root.current_balance}[/b]'
                     markup: True
-                    font_size: sp(36)
+                    font_size: sp(30)
+                    color: Theme.PRIMARY_LIGHT
                     size_hint_y: None
-                    height: dp(50)
+                    height: dp(40)
                     text_size: self.size
                     halign: 'left'
+
+                # Quick Amount Presets
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(28)
+                    spacing: dp(8)
+                    Button:
+                        text: '+₱100'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '100'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱200'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '200'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱500'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '500'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+                    Button:
+                        text: '+₱1,000'
+                        font_size: sp(11)
+                        bold: True
+                        background_color: 0, 0, 0, 0
+                        color: Theme.PRIMARY_LIGHT
+                        on_release: amount_input.text = '1000'
+                        canvas.before:
+                            Color:
+                                rgba: Theme.PRIMARY_BG
+                            RoundedRectangle:
+                                pos: self.pos
+                                size: self.size
+                                radius: [dp(14)]
+
                 TextInput:
                     id: amount_input
                     hint_text: 'Enter amount (e.g. 500)'
+                    hint_text_color: Theme.TEXT_DISABLED
+                    foreground_color: Theme.TEXT_PRIMARY
+                    cursor_color: Theme.PRIMARY_LIGHT
                     multiline: False
                     input_filter: 'float'
                     size_hint_y: None
-                    height: dp(40)
-                    background_color: 1, 1, 1, 0.1
-                    foreground_color: 1, 1, 1, 1
-                    padding: [dp(10), dp(10)]
+                    height: dp(42)
+                    background_color: 0, 0, 0, 0
+                    padding: [dp(12), dp(10)]
                     canvas.before:
                         Color:
-                            rgba: 1, 1, 1, 0.2
+                            rgba: Theme.SURFACE_INPUT
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [dp(8)]
+                        Color:
+                            rgba: Theme.BORDER_MEDIUM
                         Line:
-                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(5)]
+                            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(8)]
                             width: dp(1)
+
                 BoxLayout:
-                    spacing: dp(15)
-                    padding: [0, dp(15), 0, 0]
+                    spacing: dp(12)
+                    size_hint_y: None
+                    height: dp(40)
                     WalletAction:
                         icon: 'assets/green_up.png'
                         text: 'Deposit'
+                        bg_color: Theme.SUCCESS
                         on_release: root.process_transaction('deposit')
                     WalletAction:
                         icon: 'assets/red_down.png'
                         text: 'Withdraw'
+                        bg_color: Theme.DANGER
                         on_release: root.process_transaction('withdraw')
+
+            # Recent Ledger Transactions
             BoxLayout:
                 orientation: 'vertical'
                 size_hint_y: None
                 height: self.minimum_height
                 spacing: dp(10)
-                
+
                 Label:
-                    text: '[b]Recent Transactions[/b]'
+                    text: '[b]TRANSACTION HISTORY[/b]'
                     markup: True
-                    font_size: sp(16)
-                    color: 1, 1, 1, 1
+                    font_size: sp(12)
+                    color: Theme.TEXT_SECONDARY
                     size_hint_y: None
-                    height: dp(40)
+                    height: dp(22)
                     text_size: self.size
                     halign: 'left'
-                    valign: 'middle'
+
                 BoxLayout:
-                    id: history_list  
+                    id: history_list
                     orientation: 'vertical'
                     size_hint_y: None
-                    spacing: dp(10)
-                    padding: [0, 0, 0, dp(15)]
+                    height: self.minimum_height
+                    spacing: dp(8)
 
-# -------------------------------
-# PAGE: Settings & Logout
-# -------------------------------
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: User Settings (Functional Configuration)
+# -----------------------------------------------------------------------------
 <UserSettings>:
     orientation: 'vertical'
-    padding: [dp(20), dp(5), dp(20), dp(20)]
-    spacing: dp(10)
     ScrollView:
         do_scroll: False, True
-        bar_width: 0               
+        bar_width: dp(3)
         BoxLayout:
             orientation: 'vertical'
             size_hint_y: None
             height: self.minimum_height
-            spacing: dp(25)
-            padding: [0, dp(15), 0, dp(20)]
-            BoxLayout:
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-                spacing: dp(10)
-                Label:
-                    text: 'ACCOUNT'
-                    font_size: sp(12)
-                    color: 0.6, 0.6, 0.6, 1
-                    text_size: self.size
-                    halign: 'left'
-                    size_hint_y: None
-                    height: dp(20)
-                BoxLayout:
-                    orientation: 'vertical'
-                    size_hint_y: None
-                    height: self.minimum_height
-                    canvas.before:
-                        Color:
-                            rgba: 0.11, 0.12, 0.16, 1
-                        RoundedRectangle:
-                            pos: self.pos
-                            size: self.size
-                            radius: [dp(12)]
-                    SettingsTile:
-                        icon_source: 'assets/lock.png'
-                        title: 'Privacy & Security'
-                        subtitle: 'Password, 2FA, sessions'
-                    Divider:
-                    SettingsTile:
-                        icon_source: 'assets/bank.png'
-                        title: 'Payment Methods'
-                        subtitle: 'Cards, wallets, escrow'
-                    Divider:
-                    SettingsTile:
-                        icon_source: 'assets/university.png'
-                        title: 'University'
-                        subtitle: 'State University'
-            BoxLayout:
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-                spacing: dp(10)
-                Label:
-                    text: 'PREFERENCES'
-                    font_size: sp(12)
-                    color: 0.6, 0.6, 0.6, 1
-                    text_size: self.size
-                    halign: 'left'
-                    size_hint_y: None
-                    height: dp(20)
-                BoxLayout:
-                    orientation: 'vertical'
-                    size_hint_y: None
-                    height: self.minimum_height
-                    canvas.before:
-                        Color:
-                            rgba: 0.11, 0.12, 0.16, 1
-                        RoundedRectangle:
-                            pos: self.pos
-                            size: self.size
-                            radius: [dp(12)]
-                    SettingsTile:
-                        icon_source: 'assets/notification.png'
-                        title: 'Notifications'
-                        subtitle: 'Push, email, SMS'
-                    Divider:
-                    SettingsTile:
-                        icon_source: 'assets/display.png'
-                        title: 'Appearance'
-                        subtitle: 'Theme & display'
-                    Divider:
-                    SettingsTile:
-                        icon_source: 'assets/language.png'
-                        title: 'Language'
-                        subtitle: 'English (US)'
-            BoxLayout:
-                orientation: 'vertical'
-                size_hint_y: None
-                height: self.minimum_height
-                spacing: dp(10)
-                Label:
-                    text: 'SUPPORT'
-                    font_size: sp(12)
-                    color: 0.6, 0.6, 0.6, 1
-                    text_size: self.size
-                    halign: 'left'
-                    size_hint_y: None
-                    height: dp(20)
-                BoxLayout:
-                    orientation: 'vertical'
-                    size_hint_y: None
-                    height: self.minimum_height
-                    canvas.before:
-                        Color:
-                            rgba: 0.11, 0.12, 0.16, 1
-                        RoundedRectangle:
-                            pos: self.pos
-                            size: self.size
-                            radius: [dp(12)]
-                    SettingsTile:
-                        icon_source: 'assets/help.png' 
-                        title: 'Help Center'
-                        subtitle: 'FAQs & guides'
+            spacing: dp(16)
+            padding: [dp(14), dp(14), dp(14), dp(80)]
 
+            # Section 1: Data & Network
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+
+                Label:
+                    text: '[b]SYSTEM & NETWORK[/b]'
+                    font_size: sp(11)
+                    color: Theme.TEXT_MUTED
+                    text_size: self.size
+                    halign: 'left'
+                    size_hint_y: None
+                    height: dp(20)
+
+                SettingsTile:
+                    icon_source: 'assets/settings.png'
+                    title: 'Server Host Connection'
+                    subtitle: 'Configure backend IP and port'
+                    on_release: root.open_server_config()
+
+                Divider:
+
+                SettingsTile:
+                    icon_source: 'assets/clock.png'
+                    title: 'Offline Storage Cache'
+                    subtitle: 'Clear saved offline product data'
+                    on_release: root.clear_cache()
+
+            # Section 2: Preferences
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+
+                Label:
+                    text: '[b]PREFERENCES[/b]'
+                    font_size: sp(11)
+                    color: Theme.TEXT_MUTED
+                    text_size: self.size
+                    halign: 'left'
+                    size_hint_y: None
+                    height: dp(20)
+
+                SettingsTile:
+                    icon_source: 'assets/notification.png'
+                    title: 'In-App Notifications'
+                    subtitle: 'Toggle push alerts and sound'
+                    on_release: root.toggle_notifications(True)
+
+                Divider:
+
+                SettingsTile:
+                    icon_source: 'assets/display.png'
+                    title: 'Appearance'
+                    subtitle: 'Dark modern theme (High Contrast)'
+                    on_release: root.show_about()
+
+            # Section 3: Security & About
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+
+                Label:
+                    text: '[b]SECURITY & INFORMATION[/b]'
+                    font_size: sp(11)
+                    color: Theme.TEXT_MUTED
+                    text_size: self.size
+                    halign: 'left'
+                    size_hint_y: None
+                    height: dp(20)
+
+                SettingsTile:
+                    icon_source: 'assets/lock.png'
+                    title: 'Security & Privacy'
+                    subtitle: 'Session encryption & credentials'
+                    on_release: root.show_security_info()
+
+                Divider:
+
+                SettingsTile:
+                    icon_source: 'assets/help.png'
+                    title: 'About ScholarBridge'
+                    subtitle: 'Version 1.0.5 • Terms & Credits'
+                    on_release: root.show_about()
+
+# -----------------------------------------------------------------------------
+# SUB-SCREEN: Sign Out Confirmation
+# -----------------------------------------------------------------------------
 <LogOut>:
     size: root.size
     pos: root.pos
     BoxLayout:
         orientation: 'vertical'
-        size_hint: 0.85, None
-        height: self.minimum_height
-        pos_hint: {'center_x': 0.5, 'center_y': 0.6}
-        spacing: dp(20)
+        size_hint: None, None
+        width: min(root.width * 0.90, dp(420))
+        height: dp(320)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.55}
+        padding: dp(24)
+        spacing: dp(14)
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_PRIMARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(16)]
+            Color:
+                rgba: Theme.BORDER_SUBTLE
+            Line:
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(16)]
+                width: dp(1)
+
         FloatLayout:
             size_hint_y: None
-            height: dp(80)
+            height: dp(60)
             canvas.before:
                 Color:
-                    rgba: 0.15, 0.05, 0.05, 1
+                    rgba: Theme.DANGER_BG
                 Ellipse:
-                    pos: [self.center_x - dp(40), self.y]
-                    size: dp(80), dp(80)
+                    pos: [self.center_x - dp(30), self.y]
+                    size: dp(60), dp(60)
             Image:
-                source: 'assets/logout.png' 
-                size_hint: 0.5, 0.5
+                source: 'assets/logout.png'
+                size_hint: None, None
+                size: dp(28), dp(28)
                 pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-                color: (0.77, 0.1, 0.035, 1)
+                color: Theme.DANGER
+
         Label:
-            text: '[b]Sign Out?[/b]'
+            text: '[b]Sign Out of ScholarBridge?[/b]'
             markup: True
-            font_size: sp(24)
+            font_size: sp(17)
+            color: Theme.TEXT_PRIMARY
             size_hint_y: None
-            height: dp(30)
-        Label:
-            text: 'Are you sure you want to sign out of ScholarBridge?'
-            color: 0.6, 0.6, 0.6, 1
-            text_size: self.width, None
+            height: dp(24)
             halign: 'center'
-            size_hint_y: None
-            height: self.texture_size[1]
+
         Label:
-            text: 'Active escrow transactions are safe'
-            color: 0.16, 0.67, 0.38, 1
+            text: 'Your session will end securely. Active escrow funds remain protected.'
+            color: Theme.TEXT_MUTED
             font_size: sp(12)
             size_hint_y: None
-            height: dp(20)
+            height: dp(32)
+            halign: 'center'
+            valign: 'top'
+            text_size: self.width, None
+
         BoxLayout:
-            orientation: 'vertical'
+            spacing: dp(10)
             size_hint_y: None
-            height: dp(120)
-            spacing: dp(15)
-            padding: [0, dp(10), 0, 0]
+            height: dp(44)
+
             Button:
-                text: '[b]Sign Out[/b]'
-                markup: True
-                background_color: 0,0,0,0
+                text: 'Cancel'
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_SECONDARY
+                on_release: app.root.get_screen('main').go_back_to_menu()
                 canvas.before:
                     Color:
-                        rgba: 0.88, 0.25, 0.25, 1
+                        rgba: Theme.SURFACE_SECONDARY
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
-                        radius: [dp(12)]
-                on_release: 
+                        radius: [dp(10)]
+
+            Button:
+                text: '[b]Sign Out[/b]'
+                markup: True
+                font_size: sp(13)
+                background_color: 0, 0, 0, 0
+                color: Theme.TEXT_ON_PRIMARY
+                on_release:
                     root.perform_logout()
                     app.root.get_screen('main').toggle_footer(True)
                     app.root.get_screen('main').ids.dashboard.state = 'down'
                     app.root.get_screen('main').ids.info.state = 'normal'
-            Button:
-                text: '[b]Cancel[/b]'
-                markup: True
-                background_color: 0,0,0,0
                 canvas.before:
                     Color:
-                        rgba: 0.11, 0.12, 0.16, 1
+                        rgba: Theme.DANGER
                     RoundedRectangle:
                         pos: self.pos
                         size: self.size
-                        radius: [dp(12)]
-                    Color:
-                        rgba: 0.3, 0.3, 0.3, 1
-                    Line:
-                        rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
-                        width: dp(1)
-                on_release:
-                    root.parent.manager.current = 'menu'
-                    root.parent.parent.parent.parent.parent.parent.parent.ids.label1.text = '[b]MENU[/b]'
-                    root.parent.parent.parent.parent.parent.parent.parent.ids.label2.text = 'manage your account'
-                    root.parent.parent.parent.parent.parent.parent.parent.ids.back_btn.opacity = 0
-                    root.parent.parent.parent.parent.parent.parent.parent.ids.back_btn.disabled = True
+                        radius: [dp(10)]
 
+# =============================================================================
+# DOMAIN: REUSABLE PRESENTATION COMPONENTS & WIDGETS
+# =============================================================================
 
-# ==========================================
-# DOMAIN: REUSABLE UI COMPONENTS
-# ==========================================
-
-# -------------------------------
-# COMPONENT: Buttons & Inputs
-# -------------------------------
 <PrimaryButton@ButtonBehavior+FloatLayout>:
-    text: ''
     size_hint_y: None
-    height: dp(55)
+    height: dp(46)
+    text: ''
     canvas.before:
         Color:
-            rgba: (0.42, 0.35, 0.88, 1) if self.state == 'normal' else (0.3, 0.25, 0.7, 1)
+            rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
-            radius: [dp(27)] 
+            radius: [dp(12)]
     Label:
         text: root.text
+        font_size: sp(13)
+        bold: True
         markup: True
-        font_size: sp(16)
+        color: Theme.TEXT_ON_PRIMARY
         pos_hint: {'center_x': 0.5, 'center_y': 0.5}
 
 <SelectionBadge@ToggleButton>:
-    background_normal: ''
-    background_down: ''
-    background_color: 0, 0, 0, 0 
-    markup: True
-    color: (1, 1, 1, 1) if self.state == 'down' else (0.6, 0.6, 0.6, 1)
+    group: 'badges'
+    background_color: 0, 0, 0, 0
+    font_size: sp(12)
+    bold: True
+    color: Theme.TEXT_ON_PRIMARY if self.state == 'down' else Theme.TEXT_MUTED
     size_hint_x: None
+    height: dp(34)
     canvas.before:
         Color:
-            rgba: (0.42, 0.35, 0.88, 0.4) if self.state == 'down' else (1, 1, 1, 0.05)
+            rgba: Theme.PRIMARY if self.state == 'down' else Theme.SURFACE_PRIMARY
         RoundedRectangle:
-            pos: self.pos
             size: self.size
-            radius: [dp(12)]
+            pos: self.pos
+            radius: [dp(17)]
+        Color:
+            rgba: Theme.PRIMARY if self.state == 'down' else Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(17)]
+            width: dp(1)
 
 <NavBackButton@ButtonBehavior+BoxLayout>:
     size_hint: None, None
-    size: dp(40), dp(40)
+    size: dp(36), dp(36)
+    padding: dp(6)
     canvas.before:
         Color:
-            rgba: 0.15, 0.16, 0.22, 1
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_SECONDARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [dp(10)]
     Label:
-        text: '<'
-        font_size: sp(18)
+        text: '‹'
+        font_size: sp(22)
+        color: Theme.TEXT_PRIMARY
         bold: True
-        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
-
-<EditProfileButton@ButtonBehavior+FloatLayout>:
-    size_hint_y: None
-    height: dp(50)
-    canvas.before:
-        Color:
-            rgba: 0.43, 0.33, 0.85, 1
-        Line:
-            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
-            width: dp(1.2)
-    BoxLayout:
-        spacing: dp(8)
-        size_hint: None, 1
-        width: self.minimum_width
-        pos_hint: {'center_x': 0.5}
-        Image:
-            source: 'assets/edit.png'
-            size_hint_x: None
-            width: dp(18)
-        Label:
-            text: '[b]Edit Profile[/b]'
-            markup: True
-            color: 1, 1, 1, 1
-            size_hint_x: None
-            width: self.texture_size[0]
+        halign: 'center'
+        valign: 'middle'
 
 <IconButton@ButtonBehavior+AnchorLayout>:
     icon_source: ''
-    icon_size_hint: 0.5, 0.5
+    padding: dp(8)
     canvas.before:
         Color:
-            rgba: (1, 1, 1, 0)
-        Rectangle:
-            pos: self.pos
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_PRIMARY
+        RoundedRectangle:
             size: self.size
+            pos: self.pos
+            radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
     Image:
         source: root.icon_source
-        size_hint: root.icon_size_hint
+        size_hint: None, None
+        size: dp(20), dp(20)
+        color: Theme.TEXT_SECONDARY
 
 <SendButton@ButtonBehavior+AnchorLayout>:
-    icon_source: 'assets/send.png'
+    canvas.before:
+        Color:
+            rgba: Theme.PRIMARY_HOVER if self.state == 'down' else Theme.PRIMARY
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [dp(12)]
     Image:
-        source: root.icon_source
-        size_hint: 0.45, 0.45
+        source: 'assets/send.png'
+        size_hint: None, None
+        size: dp(18), dp(18)
+        color: Theme.TEXT_ON_PRIMARY
 
 <FormInput@BoxLayout>:
     orientation: 'vertical'
     size_hint_y: None
-    height: dp(80)
-    spacing: dp(8)
+    height: dp(68) if not root.multilined else dp(110)
+    spacing: dp(4)
     title: ''
     hint: ''
-    text_val: internal_input.text
     multilined: False
+
     Label:
         text: root.title
-        font_size: sp(14)
+        font_size: sp(12)
         bold: True
+        color: Theme.TEXT_SECONDARY
         size_hint_y: None
-        height: dp(20)
+        height: dp(18)
         text_size: self.size
         halign: 'left'
         valign: 'middle'
+
     BoxLayout:
-        pos_hint: {'center_y': 0.5}
-        padding: [dp(15), 0]
+        padding: [dp(12), dp(2)]
         canvas.before:
             Color:
-                rgba: 0.11, 0.13, 0.18, 1
+                rgba: Theme.SURFACE_INPUT
             RoundedRectangle:
                 size: self.size
                 pos: self.pos
-                radius: [dp(8)]
+                radius: [dp(10)]
             Color:
-                rgba: 1, 1, 1, 0.1
+                rgba: Theme.BORDER_MEDIUM
             Line:
-                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(8)]
+                rounded_rectangle: [self.x, self.y, self.width, self.height, dp(10)]
                 width: dp(1)
+
         TextInput:
             id: internal_input
             hint_text: root.hint
-            hint_text_color: 1, 1, 1, 0.4
-            background_normal: ''
-            background_active: ''
-            foreground_color: 1, 1, 1, 1
+            hint_text_color: Theme.TEXT_DISABLED
+            foreground_color: Theme.TEXT_PRIMARY
+            cursor_color: Theme.PRIMARY_LIGHT
             background_color: 0, 0, 0, 0
-            cursor_color: 0.42, 0.35, 0.88, 1
+            font_size: sp(13)
             multiline: root.multilined
-            padding: [dp(15), dp(15), dp(15), dp(15)] if root.multilined else [dp(15), (self.height - self.line_height) / 2, dp(15), (self.height - self.line_height) / 2]
+            padding: [0, dp(10)] if not root.multilined else [dp(4), dp(8)]
 
-# -------------------------------
-# COMPONENT: Cards & Tiles
-# -------------------------------
 <EscrowBanner@BoxLayout>:
     size_hint_y: None
-    height: dp(60)
-    padding: dp(15)
-    spacing: dp(15)
+    height: dp(54)
+    padding: [dp(14), dp(8)]
+    spacing: dp(12)
     canvas.before:
         Color:
-            rgba: 0.08, 0.14, 0.16, 1 
+            rgba: Theme.SUCCESS_BG
         RoundedRectangle:
             size: self.size
             pos: self.pos
             radius: [dp(12)]
+        Color:
+            rgba: Theme.SUCCESS
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     Image:
         source: 'assets/green_shield.png'
-        size_hint_x: None
-        width: dp(24)
-    BoxLayout:
-        orientation: 'vertical'
-        Label:
-            text: '[b]Escrow Protected[/b]'
-            markup: True
-            color: 0.15, 0.76, 0.51, 1
-            font_size: sp(14)
-            text_size: self.size
-            halign: 'left'
-            valign: 'bottom'
-        Label:
-            text: 'Payment held securely until the buyer confirms receipt'
-            color: 1, 1, 1, 0.6
-            font_size: sp(11)
-            text_size: self.size
-            halign: 'left'
-            valign: 'top'
-
-<CardBase@BoxLayout>:
-    canvas.before:
-        Color:
-            rgba: 0.11, 0.12, 0.16, 1
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: [dp(12)]
-
-<ListTile>:
-    size_hint_y: None
-    height: dp(70)
-    padding: dp(15)
-    spacing: dp(15)
-    canvas.before:
-        Color:
-            rgba: 0.11, 0.12, 0.16, 1
-        RoundedRectangle:
-            pos: self.pos
-            size: self.size
-            radius: [dp(12)]
-    FloatLayout:
         size_hint: None, None
-        size: dp(40), dp(40)
+        size: dp(22), dp(22)
         pos_hint: {'center_y': 0.5}
-        canvas.before:
-            Color:
-                rgba: 0.15, 0.16, 0.22, 1
-            RoundedRectangle:
-                pos: self.pos
-                size: self.size
-                radius: [dp(10)]
-        Image:
-            source: root.icon_source
-            size_hint: 0.5, 0.5
-            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+
     BoxLayout:
         orientation: 'vertical'
-        spacing: dp(2)
         pos_hint: {'center_y': 0.5}
         Label:
-            text: root.title
-            font_size: sp(16)
-            bold: True
-            color: 1, 1, 1, 1
+            text: '[b]Escrow Protected Listing[/b]'
+            markup: True
+            color: Theme.SUCCESS
+            font_size: sp(13)
             text_size: self.size
             halign: 'left'
-            valign: 'bottom'
         Label:
-            text: root.subtitle
-            font_size: sp(12)
-            color: 0.6, 0.6, 0.6, 1
+            text: 'Payments are held securely in escrow until student confirmation.'
+            color: Theme.TEXT_SECONDARY
+            font_size: sp(10)
             text_size: self.size
             halign: 'left'
-            valign: 'top'
-    Label:
-        text: '>' if root.show_arrow else ''
-        size_hint_x: None
-        width: dp(20)
-        color: 0.5, 0.5, 0.5, 1
-        font_size: sp(18)
 
 <WalletAction@ButtonBehavior+BoxLayout>:
-    orientation: 'horizontal'
-    padding: [dp(20), dp(10)]
-    spacing: dp(10)
     icon: ''
     text: ''
+    bg_color: [0.38, 0.40, 0.95, 1.0]
+    padding: [dp(12), dp(4)]
+    spacing: dp(8)
     canvas.before:
         Color:
-            rgba: 1, 1, 1, 0.2
+            rgba: self.bg_color or Theme.PRIMARY
+        RoundedRectangle:
+            size: self.size
+            pos: self.pos
+            radius: [dp(8)]
+
+    Image:
+        source: root.icon
+        size_hint: None, None
+        size: dp(16), dp(16)
+        pos_hint: {'center_y': 0.5}
+    Label:
+        text: f'[b]{root.text}[/b]'
+        markup: True
+        font_size: sp(12)
+        color: Theme.TEXT_ON_PRIMARY
+        pos_hint: {'center_y': 0.5}
+
+<ChatBubble>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: self.minimum_height
+    padding: [dp(12), dp(8)]
+    spacing: dp(2)
+    pos_hint: {'right': 0.98} if root.is_sender else {'x': 0.02}
+    size_hint_x: None
+    width: min(self.parent.width * 0.75, dp(340)) if self.parent else dp(240)
+    canvas.before:
+        Color:
+            rgba: Theme.PRIMARY if root.is_sender else Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(10)]
+            radius: [dp(12), dp(12), dp(2), dp(12)] if root.is_sender else [dp(12), dp(12), dp(12), dp(2)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     Label:
         text: root.text
-        bold: True
-        font_size: sp(14)
-        text_size: self.size
-        halign: 'center'
-        valign: 'middle'
-
-<ChatBubble>:
-    size_hint_y: None
-    height: self.minimum_height
-    padding: [dp(10), dp(5)]
-    AnchorLayout:
-        anchor_x: 'right' if root.is_sender else 'left'
+        font_size: sp(13)
+        color: Theme.TEXT_ON_PRIMARY if root.is_sender else Theme.TEXT_PRIMARY
         size_hint_y: None
-        height: bubble_container.height
-        BoxLayout:
-            id: bubble_container
-            orientation: 'vertical'
-            size_hint: None, None
-            width: min(dp(250), root.width * 0.75)
-            height: self.minimum_height
-            padding: dp(15)
-            spacing: dp(5)
-            canvas.before:
-                Color:
-                    rgba: (0.43, 0.33, 0.85, 1) if root.is_sender else (0.15, 0.16, 0.22, 1)
-                RoundedRectangle:
-                    pos: self.pos
-                    size: self.size
-                    radius: [dp(15), dp(15), dp(0) if root.is_sender else dp(15), dp(15) if root.is_sender else dp(0)]
-            Label:
-                text: root.text
-                size_hint_y: None
-                height: self.texture_size[1]
-                text_size: self.width, None
-                color: 1, 1, 1, 1
-            Label:
-                text: root.time
-                font_size: sp(10)
-                size_hint_y: None
-                height: dp(12)
-                text_size: self.width, None
-                halign: 'right' if root.is_sender else 'left'
-                color: 0.8, 0.8, 0.8, 0.7
+        height: self.texture_size[1]
+        text_size: self.width, None
+        halign: 'left'
+
+    Label:
+        text: root.time
+        font_size: sp(10)
+        color: (1, 1, 1, 0.7) if root.is_sender else Theme.TEXT_MUTED
+        size_hint_y: None
+        height: dp(14)
+        text_size: self.size
+        halign: 'right'
 
 <MenuItem@ButtonBehavior+BoxLayout>:
-    size_hint_y: None
-    height: dp(55)
-    spacing: dp(15)
-    padding: [dp(10), dp(5), dp(10), dp(5)]
-    opacity: 0.5 if self.state == 'down' else 1.0
     icon_source: ''
     text: ''
-    text_color: 1, 1, 1, 1
-    icon_bg_color: 0.12, 0.13, 0.20, 1
     badge_count: 0
+    text_color: [0.95, 0.96, 0.98, 1.0]
+    icon_bg_color: [0.14, 0.16, 0.22, 1.0]
+    size_hint_y: None
+    height: dp(54)
+    padding: [dp(14), dp(8)]
+    spacing: dp(14)
+    canvas.before:
+        Color:
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_PRIMARY
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     FloatLayout:
-        size_hint_x: None
-        width: dp(45)
+        size_hint: None, None
+        size: dp(36), dp(36)
+        pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: root.icon_bg_color
+                rgba: root.icon_bg_color or Theme.SURFACE_SECONDARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(12)]
+                radius: [dp(8)]
         Image:
             source: root.icon_source
-            size_hint: 0.5, 0.5
+            size_hint: None, None
+            size: dp(18), dp(18)
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: root.text_color
+
     Label:
         text: root.text
+        font_size: sp(14)
         color: root.text_color
-        font_size: sp(16)
-        bold: True
         text_size: self.size
         halign: 'left'
         valign: 'middle'
+
     Label:
         text: str(root.badge_count) if root.badge_count > 0 else ""
-        size_hint_x: None
-        width: dp(30) if root.badge_count > 0 else 0
-        color: 1, 1, 1, 1
-        font_size: sp(12)
+        size_hint: None, None
+        size: dp(18), dp(18)
+        pos_hint: {'center_y': 0.5}
+        font_size: sp(10)
         bold: True
+        color: Theme.TEXT_ON_PRIMARY
+        opacity: 1 if root.badge_count > 0 else 0
         canvas.before:
             Color:
-                rgba: (0.88, 0.25, 0.25, 1) if root.badge_count > 0 else (0,0,0,0)
+                rgba: Theme.DANGER
             RoundedRectangle:
-                size: [dp(22), dp(22)]
-                pos: [self.center_x - dp(11), self.center_y - dp(11)]
-                radius: [dp(11)]
+                pos: self.pos
+                size: self.size
+                radius: [dp(9)]
 
-<SettingsTile@BoxLayout>:
-    size_hint_y: None
-    height: dp(70)
-    padding: dp(15)
-    spacing: dp(15)
+    Label:
+        text: '›'
+        font_size: sp(18)
+        color: Theme.TEXT_MUTED
+        size_hint_x: None
+        width: dp(16)
+        halign: 'right'
+        valign: 'middle'
+
+<SettingsTile@ButtonBehavior+BoxLayout>:
     icon_source: ''
     title: ''
     subtitle: ''
+    size_hint_y: None
+    height: dp(58)
+    padding: [dp(14), dp(8)]
+    spacing: dp(12)
+    canvas.before:
+        Color:
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_PRIMARY
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
+    FloatLayout:
+        size_hint: None, None
+        size: dp(36), dp(36)
+        pos_hint: {'center_y': 0.5}
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_SECONDARY
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(8)]
+        Image:
+            source: root.icon_source
+            size_hint: None, None
+            size: dp(18), dp(18)
+            pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: Theme.PRIMARY_LIGHT
+
+    BoxLayout:
+        orientation: 'vertical'
+        pos_hint: {'center_y': 0.5}
+        Label:
+            text: root.title
+            font_size: sp(13)
+            bold: True
+            color: Theme.TEXT_PRIMARY
+            text_size: self.size
+            halign: 'left'
+        Label:
+            text: root.subtitle
+            font_size: sp(11)
+            color: Theme.TEXT_MUTED
+            text_size: self.size
+            halign: 'left'
+
+    Label:
+        text: '›'
+        font_size: sp(18)
+        color: Theme.TEXT_MUTED
+        size_hint_x: None
+        width: dp(16)
+        halign: 'right'
+        valign: 'middle'
+
+<ProfileDataTile@BoxLayout>:
+    orientation: 'horizontal'
+    size_hint_y: None
+    height: dp(64)
+    padding: [dp(14), dp(8)]
+    spacing: dp(12)
+    icon_source: ''
+    title: ''
+    subtitle: ''
+    canvas.before:
+        Color:
+            rgba: Theme.SURFACE_PRIMARY
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     FloatLayout:
         size_hint: None, None
         size: dp(40), dp(40)
         pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: 0.15, 0.16, 0.22, 1
+                rgba: Theme.SURFACE_SECONDARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(10)]
+                radius: [dp(8)]
         Image:
             source: root.icon_source
-            size_hint: 0.5, 0.5
+            size_hint: None, None
+            size: dp(20), dp(20)
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: Theme.PRIMARY_LIGHT
+
     BoxLayout:
         orientation: 'vertical'
-        spacing: dp(2)
         pos_hint: {'center_y': 0.5}
+        spacing: dp(2)
         Label:
             text: root.title
-            font_size: sp(16)
+            font_size: sp(12)
             bold: True
-            color: 1, 1, 1, 1
+            color: Theme.TEXT_MUTED
             text_size: self.size
             halign: 'left'
-            valign: 'bottom'
         Label:
             text: root.subtitle
-            font_size: sp(12)
-            color: 0.6, 0.6, 0.6, 1
+            id: subtitle_lbl
+            font_size: sp(13)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
-            valign: 'top'
-    Label:
-        text: '>'
-        size_hint_x: None
-        width: dp(20)
-        color: 0.5, 0.5, 0.5, 1
-        font_size: sp(18)
+            shorten: True
+            shorten_from: 'right'
 
 <InboxTile>:
     size_hint_y: None
-    height: dp(85)
-    padding: dp(15)
-    spacing: dp(15)
-    on_release: self.open_chat()
+    height: dp(68)
+    padding: dp(12)
+    spacing: dp(12)
     canvas.before:
         Color:
-            rgba: (0.15, 0.16, 0.22, 1) if self.state == 'normal' else (0.20, 0.21, 0.28, 1)
+            rgba: Theme.SURFACE_HOVER if self.state == 'down' else Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(15)]
+            radius: [dp(12)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(12)]
+            width: dp(1)
+
     FloatLayout:
-        size_hint_x: None
-        width: dp(50)
+        size_hint: None, None
+        size: dp(42), dp(42)
+        pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: 0.43, 0.33, 0.85, 1
+                rgba: Theme.PRIMARY_GLOW
             Ellipse:
-                pos: [self.center_x - dp(25), self.center_y - dp(25)]
-                size: dp(50), dp(50)
-        Label:
-            text: f'[b]{root.partner_name[0:2].upper() if root.partner_name else ""}[/b]'
-            markup: True
-            font_size: sp(16)
+                pos: self.pos
+                size: self.size
+        Image:
+            source: 'assets/chat.png'
+            size_hint: None, None
+            size: dp(20), dp(20)
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: Theme.PRIMARY_LIGHT
+
     BoxLayout:
         orientation: 'vertical'
+        pos_hint: {'center_y': 0.5}
         spacing: dp(2)
         Label:
             text: f'[b]{root.partner_name}[/b]'
             markup: True
-            font_size: sp(16)
+            font_size: sp(14)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
-            valign: 'bottom'
         Label:
             text: root.last_message
-            color: 0.6, 0.6, 0.6, 1
-            font_size: sp(13)
+            font_size: sp(12)
+            color: Theme.TEXT_MUTED
             text_size: self.size
             halign: 'left'
-            valign: 'top'
             shorten: True
-            shorten_from: 'right'
+
     Label:
-        size_hint_x: None
-        width: dp(65)
         text: root.time
-        color: 0.5, 0.5, 0.5, 1
+        color: Theme.TEXT_MUTED
         font_size: sp(11)
+        size_hint_x: None
+        width: dp(60)
         text_size: self.size
         halign: 'right'
-        valign: 'top'
+        valign: 'middle'
 
 <OwnedItemTile@BoxLayout>:
     title: ''
     subtitle: ''
-    seller_name: '' 
-    icon_bg: 0.15, 0.16, 0.22, 1
+    seller_name: ''
+    icon_bg: [0.18, 0.78, 0.44, 1.0]
     size_hint_y: None
-    height: dp(90) 
-    padding: dp(15)
-    spacing: dp(15)
+    height: dp(76)
+    padding: dp(12)
+    spacing: dp(12)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.16, 1
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(15)]
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
     FloatLayout:
         size_hint: None, None
-        size: dp(45), dp(45)
-        pos_hint: {'center_y': 0.5} 
+        size: dp(42), dp(42)
+        pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: root.icon_bg
+                rgba: Theme.SUCCESS_BG
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
                 radius: [dp(10)]
         Image:
             source: 'assets/check_solid.png'
-            size_hint: 0.5, 0.5
+            size_hint: None, None
+            size: dp(20), dp(20)
             pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+            color: Theme.SUCCESS
+
     BoxLayout:
         orientation: 'vertical'
         pos_hint: {'center_y': 0.5}
+        spacing: dp(2)
         Label:
             text: f'[b]{root.title}[/b]'
             markup: True
-            font_size: sp(16)
-            size_hint_y: None
-            height: dp(22)
+            font_size: sp(14)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
-            valign: 'bottom'
             shorten: True
-            shorten_from: 'right'
         Label:
             text: root.subtitle
-            color: 0.6, 0.6, 0.6, 1
-            font_size: sp(13)
-            size_hint_y: None
-            text_size: self.width, None      
-            height: self.texture_size[1]      
+            color: Theme.TEXT_MUTED
+            font_size: sp(12)
+            text_size: self.size
             halign: 'left'
-            valign: 'top'
+            shorten: True
+
     Button:
         text: '[b]Rate[/b]'
         markup: True
+        font_size: sp(12)
         size_hint: None, None
-        size: dp(70), dp(35)
+        size: dp(68), dp(32)
         pos_hint: {'center_y': 0.5}
-        background_color: 0,0,0,0
+        background_color: 0, 0, 0, 0
+        color: Theme.TEXT_ON_PRIMARY
         on_release: app.root.get_screen('main').ids.screenmanager.get_screen('info').children[0].ids.screenmanager.get_screen('inbox').children[0].open_review(root.seller_name)
         canvas.before:
             Color:
-                rgba: 1, 0.8, 0.2, 0.8
+                rgba: Theme.WARNING
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
@@ -2569,72 +2578,86 @@
     seller_name: ''
     service_id: 0
     size_hint_y: None
-    height: dp(110) 
-    padding: dp(15)
-    spacing: dp(10)
+    height: dp(82)
+    padding: dp(12)
+    spacing: dp(12)
     canvas.before:
         Color:
-            rgba: 0.15, 0.12, 0.20, 1 
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(15)]
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
     BoxLayout:
         orientation: 'vertical'
         pos_hint: {'center_y': 0.5}
+        spacing: dp(2)
         Label:
             text: f'[b]{root.title}[/b]'
             markup: True
-            font_size: sp(16)
+            font_size: sp(14)
+            color: Theme.TEXT_PRIMARY
             text_size: self.size
             halign: 'left'
-            valign: 'bottom'
+            shorten: True
         Label:
-            text: f'Starts: {root.schedule}'
-            color: 0.43, 0.33, 0.85, 1 
-            font_size: sp(13)
+            text: f'Schedule: {root.schedule}'
+            color: Theme.PRIMARY_LIGHT
+            font_size: sp(11)
             text_size: self.size
             halign: 'left'
-            valign: 'top'
+
     BoxLayout:
-        orientation: 'vertical' 
+        orientation: 'vertical'
         size_hint_x: None
-        width: dp(100)           
-        spacing: dp(8)           
+        width: dp(90)
+        spacing: dp(6)
         pos_hint: {'center_y': 0.5}
+
         Button:
             text: 'Rate'
-            size_hint: 1, None   
-            height: dp(32)
-            background_color: 0,0,0,0
+            font_size: sp(11)
+            size_hint: 1, None
+            height: dp(28)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY
             on_release: app.root.get_screen('main').ids.screenmanager.get_screen('info').children[0].ids.screenmanager.get_screen('inbox').children[0].open_review(root.seller_name)
             canvas.before:
                 Color:
-                    rgba: 1, 0.8, 0.2, 0.8 
+                    rgba: Theme.WARNING
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
-                    radius: [dp(8)]
+                    radius: [dp(6)]
+
         Button:
-            text: 'Unsubscribe'
-            size_hint: 1, None   
-            height: dp(32)
-            background_color: 0,0,0,0
+            text: 'Cancel'
+            font_size: sp(11)
+            size_hint: 1, None
+            height: dp(28)
+            background_color: 0, 0, 0, 0
+            color: Theme.TEXT_ON_PRIMARY
             on_release: app.root.get_screen('main').ids.screenmanager.get_screen('info').children[0].ids.screenmanager.get_screen('inbox').children[0].unsubscribe(root.service_id)
             canvas.before:
                 Color:
-                    rgba: 0.85, 0.26, 0.33, 1 
+                    rgba: Theme.DANGER
                 RoundedRectangle:
                     pos: self.pos
                     size: self.size
-                    radius: [dp(8)]
+                    radius: [dp(6)]
 
 <Divider@Widget>:
     size_hint_y: None
     height: dp(1)
     canvas.before:
         Color:
-            rgba: 0.15, 0.16, 0.22, 1
+            rgba: Theme.BORDER_SUBTLE
         Rectangle:
             pos: self.pos
             size: self.size
