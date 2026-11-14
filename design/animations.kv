@@ -1,98 +1,160 @@
-# ==========================================
-# DOMAIN: ANIMATIONS & LOADING STATES
-# ==========================================
+#:import Theme core.theme.Theme
 
-# -------------------------------
-# COMPONENT: Circular Loading Spinner
-# -------------------------------
+# =============================================================================
+# DOMAIN: ANIMATIONS, SKELETONS & LOADING FEEDBACK
+# Unified with Scholar-Bridge Design System
+# =============================================================================
+
 <LoadingOverlay>:
     opacity: 0
     canvas.before:
-        # Darken the background slightly
         Color:
-            rgba: 0.08, 0.09, 0.14, 0.85 
+            rgba: Theme.SURFACE_OVERLAY
         Rectangle:
             pos: self.pos
             size: self.size
-        
-        # Draw the rotating purple arc
-        Color:
-            rgba: 0.42, 0.35, 0.88, 1
-        PushMatrix
-        Rotate:
-            angle: self.angle
-            origin: self.center
-        Line:
-            circle: (self.center_x, self.center_y, dp(25), 0, 270) # 3/4 of a circle
-            width: dp(4)
-            cap: 'round'
-        PopMatrix
+    Image:
+        source: 'assets/logo.png' 
+        size_hint: None, None
+        size: dp(48), dp(48)
+        pos_hint: {'center_x': 0.5, 'center_y': 0.5}
+        canvas.before:
+            PushMatrix
+            Rotate:
+                angle: root.angle
+                origin: self.center
+        canvas.after:
+            PopMatrix
 
-# -------------------------------
-# COMPONENT: Skeleton Loading Card
-# -------------------------------
 <ProductSkeleton>:
     size_hint_y: None
-    height: dp(85)
-    padding: dp(15)
-    spacing: dp(15)
+    height: dp(120)
+    padding: dp(14)
+    spacing: dp(14)
     canvas.before:
         Color:
-            rgba: 0.11, 0.12, 0.16, 1
+            rgba: Theme.SURFACE_PRIMARY
         RoundedRectangle:
             pos: self.pos
             size: self.size
-            radius: [dp(12)]
-        
-    # Fake Avatar Circle
-    FloatLayout:
-        size_hint_x: None
-        width: dp(50)
-        canvas.before:
-            Color:
-                rgba: 0.15, 0.16, 0.22, 1
-            Ellipse:
-                pos: [self.center_x - dp(25), self.center_y - dp(25)]
-                size: dp(50), dp(50)
-            
-    # Fake Text Lines
-    BoxLayout:
-        orientation: 'vertical'
-        spacing: dp(10)
-        padding: [0, dp(10), 0, dp(10)]
-        Widget:
-            size_hint_y: None
-            height: dp(14)
-            canvas.before:
-                Color:
-                    rgba: 0.15, 0.16, 0.22, 1
-                RoundedRectangle:
-                    pos: self.pos
-                    size: self.size
-                    radius: [dp(7)]
-        Widget:
-            size_hint_y: None
-            height: dp(10)
-            size_hint_x: 0.6
-            canvas.before:
-                Color:
-                    rgba: 0.15, 0.16, 0.22, 1
-                RoundedRectangle:
-                    pos: self.pos
-                    size: self.size
-                    radius: [dp(5)]
-                
-    # Fake Price Badge
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
+    # Shimmering Avatar / Thumbnail Box
     Widget:
-        size_hint_x: None
-        width: dp(60)
-        size_hint_y: None
-        height: dp(18)
+        size_hint: None, None
+        size: dp(85), dp(85)
         pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: 0.15, 0.16, 0.22, 1
+                rgba: Theme.SURFACE_SECONDARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
-                radius: [dp(9)]
+                radius: [dp(12)]
+
+    # Shimmering Text Placeholders
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: dp(8)
+        pos_hint: {'center_y': 0.5}
+        Widget:
+            size_hint: 0.75, None
+            height: dp(16)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 0.08
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
+        Widget:
+            size_hint: 0.45, None
+            height: dp(12)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 0.05
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
+        Widget:
+            size_hint: 0.35, None
+            height: dp(14)
+            canvas.before:
+                Color:
+                    rgba: Theme.PRIMARY_GLOW
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
+
+<ServiceSkeleton@BoxLayout>:
+    size_hint_y: None
+    height: dp(125)
+    padding: dp(14)
+    spacing: dp(14)
+    canvas.before:
+        Color:
+            rgba: Theme.SURFACE_PRIMARY
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(14)]
+        Color:
+            rgba: Theme.BORDER_SUBTLE
+        Line:
+            rounded_rectangle: [self.x, self.y, self.width, self.height, dp(14)]
+            width: dp(1)
+
+    # Shimmering Circular Avatar
+    Widget:
+        size_hint: None, None
+        size: dp(64), dp(64)
+        pos_hint: {'center_y': 0.55}
+        canvas.before:
+            Color:
+                rgba: Theme.SURFACE_SECONDARY
+            Ellipse:
+                pos: self.pos
+                size: self.size
+
+    # Shimmering Details
+    BoxLayout:
+        orientation: 'vertical'
+        spacing: dp(8)
+        pos_hint: {'center_y': 0.5}
+        Widget:
+            size_hint: 0.7, None
+            height: dp(16)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 0.08
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
+        Widget:
+            size_hint: 0.4, None
+            height: dp(12)
+            canvas.before:
+                Color:
+                    rgba: 1, 1, 1, 0.05
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
+        Widget:
+            size_hint: 0.3, None
+            height: dp(14)
+            canvas.before:
+                Color:
+                    rgba: Theme.PRIMARY_GLOW
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(4)]
