@@ -12,7 +12,7 @@ from kivy.metrics import dp
 from kivy.clock import Clock, mainthread
 from kivy.animation import Animation
 from kivy.core.window import Window
-from kivy.graphics import Color, Rectangle
+from kivy.graphics import Color, Rectangle, RoundedRectangle
 
 # --- Kivy Widget Imports ---
 from kivy.uix.screenmanager import ScreenManager, Screen, SlideTransition
@@ -24,7 +24,7 @@ from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.relativelayout import RelativeLayout
 from kivy.uix.label import Label
 from kivy.uix.togglebutton import ToggleButton
-from kivy.properties import BooleanProperty, StringProperty, NumericProperty, ColorProperty
+from kivy.properties import BooleanProperty, StringProperty, NumericProperty, ColorProperty, ObjectProperty
 
 # --- Internal API Bridge ---
 from core import request_http as request
@@ -132,9 +132,15 @@ class NotificationModal(ModalView):
     def show(self, title, message, is_error=False):
         self.ids.notif_title.text = f'[b]{title}[/b]'
         if is_error:
-            self.ids.notif_title.color = (0.88, 0.25, 0.25, 1) 
+            self.ids.notif_title.color = (0.92, 0.26, 0.30, 1)
+            if hasattr(self.ids, 'notif_icon'):
+                self.ids.notif_icon.source = 'assets/red_down.png'
+                self.ids.notif_icon.color = (0.92, 0.26, 0.30, 1)
         else:
-            self.ids.notif_title.color = (0.16, 0.67, 0.38, 1) 
+            self.ids.notif_title.color = (0.08, 0.72, 0.48, 1)
+            if hasattr(self.ids, 'notif_icon'):
+                self.ids.notif_icon.source = 'assets/green_shield.png'
+                self.ids.notif_icon.color = (0.08, 0.72, 0.48, 1)
         self.ids.notif_message.text = message
         self.open()
 
@@ -669,6 +675,17 @@ class TransactionTile(BoxLayout):
 # -------------------------------
 # COMPONENTS: Marketplace Cards
 # -------------------------------
+class EmptyStateWidget(BoxLayout):
+    icon_source = StringProperty('assets/notes_normal.png')
+    headline = StringProperty('No items found')
+    subheadline = StringProperty('Try adjusting your search filters or check back later.')
+    action_text = StringProperty('')
+    action_callback = ObjectProperty(None)
+
+    def trigger_action(self):
+        if self.action_callback and callable(self.action_callback):
+            self.action_callback()
+
 class DynamicProduct(ButtonBehavior, BoxLayout):
     product_id = NumericProperty(0)
     initial = StringProperty('N.A')
@@ -1108,8 +1125,12 @@ class Dashboard(Widget):
         container.clear_widgets()
 
         if not activities:
-            empty_label = Label(text="No recent transactions yet.", color=(1, 1, 1, 0.4), size_hint_y=None, height=dp(50))
-            container.add_widget(empty_label)
+            empty = EmptyStateWidget()
+            empty.headline = "No Recent Activity"
+            empty.subheadline = "Transactions from buying textbooks, services, or selling items will appear here."
+            empty.action_text = "Explore Marketplace"
+            empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+            container.add_widget(empty)
             return
 
         for act in activities:
@@ -1175,29 +1196,26 @@ class Dashboard(Widget):
         chart.canvas.after.clear()
         if not self.data: return
         max_v = self.max_v
-        bar_w = self.width / self.MAX_BARS
-        spacing = bar_w * 0.3
+        bar_w = max(self.width / self.MAX_BARS, dp(14))
+        spacing = bar_w * 0.35
 
         with chart.canvas.after:
             for i, v in enumerate(self.data):
-                if i == len(self.data) - 1 and v > 0: Color(0.16, 0.67, 0.38, 1) 
-                elif i == len(self.data) - 1: Color(0.2, 0.7, 0.9, 1) 
-                elif i == 0: Color(0.6, 0.6, 0.6, 1)  
+                if v > 0:
+                    Color(*Theme.PRIMARY_LIGHT)
                 else:
-                    prev = self.data[i - 1]
-                    if v > prev: Color(0.3, 0.9, 0.3, 1)  
-                    elif v < prev: Color(0.9, 0.3, 0.3, 1)  
-                    else: Color(0.6, 0.6, 0.6, 1)  
+                    Color(*Theme.SURFACE_HOVER)
 
-                min_h = dp(5)  
-                if v == 0: h = min_h
+                min_h = dp(6)
+                if v == 0:
+                    h = min_h
                 else:
-                    graph_height = chart.height * 0.8
+                    graph_height = chart.height * 0.82
                     h = max((v / max_v) * graph_height, min_h)
 
                 x = chart.x + (i * (bar_w + spacing))
-                y = chart.y 
-                Rectangle(pos=(x, y), size=(bar_w, h))
+                y = chart.y
+                RoundedRectangle(pos=(x, y), size=(bar_w, h), radius=[dp(4), dp(4), 0, 0])
 
         chart.width = len(self.data) * (bar_w + spacing)
 
@@ -1294,11 +1312,11 @@ class Product(Widget):
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt product card because: {e}")
 
         if len(container.children) == 0:
-            empty = Factory.EmptyStateWidget()
+            empty = EmptyStateWidget()
             empty.headline = "No Products Found"
             empty.subheadline = f"No listings match '{search_text}' in '{self.current_category}'." if search_text else f"No products currently available in {self.current_category}."
             empty.action_text = "Reset Search & Filters"
-            empty.on_action = lambda: self.reset_filters()
+            empty.action_callback = lambda: self.reset_filters()
             container.add_widget(empty)
 
     def reset_filters(self):
@@ -1481,11 +1499,11 @@ class Service(Widget):
                 print(f"🚨 CRASH AVERTED: Skipping a corrupt service card because: {e}")
 
         if len(container.children) == 0:
-            empty = Factory.EmptyStateWidget()
+            empty = EmptyStateWidget()
             empty.headline = "No Services Found"
             empty.subheadline = f"No services match '{search_text}' in '{self.current_category}'." if search_text else f"No services currently offered under {self.current_category}."
             empty.action_text = "Reset Search & Filters"
-            empty.on_action = lambda: self.reset_filters()
+            empty.action_callback = lambda: self.reset_filters()
             container.add_widget(empty)
 
     def reset_filters(self):
@@ -1617,22 +1635,22 @@ class InboxScreen(BoxLayout):
                 container.add_widget(tile)
 
         if len(container.children) == 0:
-            empty = Factory.EmptyStateWidget()
+            empty = EmptyStateWidget()
             if active_tab == 'chats':
                 empty.headline = "No Conversations Yet"
                 empty.subheadline = "Direct messages with sellers and buyers will appear here."
                 empty.action_text = "Browse Marketplace"
-                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
             elif active_tab == 'products':
                 empty.headline = "No Purchases Yet"
                 empty.subheadline = "Items you purchase via escrow will appear here with seller contacts."
                 empty.action_text = "Explore Books & Materials"
-                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('product')
             else:
                 empty.headline = "No Active Bookings"
                 empty.subheadline = "Tutor and freelance service subscriptions will appear here."
                 empty.action_text = "Find Tutoring & Services"
-                empty.on_action = lambda: App.get_running_app().root.get_screen('main').switch_tab('service')
+                empty.action_callback = lambda: App.get_running_app().root.get_screen('main').switch_tab('service')
             container.add_widget(empty)
 
     def unsubscribe(self, service_id):
@@ -1752,8 +1770,14 @@ class Wallet(BoxLayout):
         self.current_balance = f"{balance:,.2f}"
         container = self.ids.history_list
         container.clear_widgets()
-        container.height = len(history) * dp(75)
-        
+
+        if not history:
+            empty = EmptyStateWidget()
+            empty.headline = "No Transactions"
+            empty.subheadline = "Your escrow deposits, item sales, and withdrawals will appear here."
+            container.add_widget(empty)
+            return
+
         for item in history:
             sign = "+" if item['type'] == 'Deposit' else "-"
             formatted_amount = f"{sign} ₱{float(item['amount']):,.2f}"
