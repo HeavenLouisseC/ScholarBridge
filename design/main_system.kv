@@ -1,6 +1,8 @@
 #:import Theme core.theme.Theme
 #:import main_interface core.main_interface
 
+<NavTabButton@ButtonBehavior+BoxLayout>:
+
 # =============================================================================
 # DOMAIN: CORE NAVIGATION & PRIMARY SCREENS
 # Unified with Scholar-Bridge Design System
@@ -125,7 +127,7 @@
                     width: dp(1)
 
             # Tab 1: Dashboard
-            ButtonBehavior+BoxLayout:
+            NavTabButton:
                 orientation: 'vertical'
                 spacing: dp(2)
                 padding: [0, dp(4)]
@@ -152,7 +154,7 @@
                     halign: 'center'
 
             # Tab 2: Products
-            ButtonBehavior+BoxLayout:
+            NavTabButton:
                 orientation: 'vertical'
                 spacing: dp(2)
                 padding: [0, dp(4)]
@@ -178,7 +180,7 @@
                     halign: 'center'
 
             # Tab 3: Sell (Center Action)
-            ButtonBehavior+BoxLayout:
+            NavTabButton:
                 orientation: 'vertical'
                 spacing: dp(2)
                 padding: [0, dp(2)]
@@ -189,7 +191,7 @@
                     pos_hint: {'center_x': 0.5}
                     canvas.before:
                         Color:
-                            rgba: Theme.PRIMARY if sell.state == 'down' else Theme.PRIMARY_HOVER
+                            rgba: Theme.PRIMARY
                         Ellipse:
                             pos: self.pos
                             size: self.size
@@ -214,7 +216,7 @@
                     halign: 'center'
 
             # Tab 4: Services
-            ButtonBehavior+BoxLayout:
+            NavTabButton:
                 orientation: 'vertical'
                 spacing: dp(2)
                 padding: [0, dp(4)]
@@ -240,7 +242,7 @@
                     halign: 'center'
 
             # Tab 5: Status / Menu
-            ButtonBehavior+BoxLayout:
+            NavTabButton:
                 orientation: 'vertical'
                 spacing: dp(2)
                 padding: [0, dp(4)]
@@ -2076,12 +2078,12 @@
 <WalletAction@ButtonBehavior+BoxLayout>:
     icon: ''
     text: ''
-    bg_color: Theme.PRIMARY
+    bg_color: [0.38, 0.40, 0.95, 1.0]
     padding: [dp(12), dp(4)]
     spacing: dp(8)
     canvas.before:
         Color:
-            rgba: root.bg_color
+            rgba: self.bg_color or Theme.PRIMARY
         RoundedRectangle:
             size: self.size
             pos: self.pos
@@ -2143,8 +2145,8 @@
     icon_source: ''
     text: ''
     badge_count: 0
-    text_color: Theme.TEXT_PRIMARY
-    icon_bg_color: Theme.SURFACE_SECONDARY
+    text_color: [0.95, 0.96, 0.98, 1.0]
+    icon_bg_color: [0.14, 0.16, 0.22, 1.0]
     size_hint_y: None
     height: dp(54)
     padding: [dp(14), dp(8)]
@@ -2168,7 +2170,7 @@
         pos_hint: {'center_y': 0.5}
         canvas.before:
             Color:
-                rgba: root.icon_bg_color
+                rgba: root.icon_bg_color or Theme.SURFACE_SECONDARY
             RoundedRectangle:
                 pos: self.pos
                 size: self.size
@@ -2408,7 +2410,7 @@
     title: ''
     subtitle: ''
     seller_name: ''
-    icon_bg: Theme.SUCCESS
+    icon_bg: [0.18, 0.78, 0.44, 1.0]
     size_hint_y: None
     height: dp(76)
     padding: dp(12)
