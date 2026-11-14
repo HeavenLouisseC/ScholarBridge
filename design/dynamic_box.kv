@@ -1,5 +1,7 @@
 #:import Theme core.theme.Theme
 
+<ImageButton@ButtonBehavior+Image>:
+
 # =============================================================================
 # DOMAIN: MARKETPLACE CARDS & DYNAMIC TILES
 # Unified with Scholar-Bridge Design System
@@ -64,7 +66,7 @@
                 valign: 'middle'
                 shorten: True
                 shorten_from: 'right'
-            ButtonBehavior+Image:
+            ImageButton:
                 source: 'assets/heart_down.png' if root.is_favorited else 'assets/heart_outline.png'
                 size_hint: None, None
                 size: dp(22), dp(22)
@@ -505,7 +507,7 @@
 <ProfileItemCard@BoxLayout>:
     title: 'Item Name'
     price: '₱0.00'
-    icon_color: Theme.PRIMARY
+    icon_color: [0.38, 0.40, 0.95, 1.0]
     size_hint_y: None
     height: dp(60)
     padding: dp(10)
@@ -528,7 +530,7 @@
         width: dp(40)
         canvas.before:
             Color:
-                rgba: root.icon_color
+                rgba: root.icon_color or Theme.PRIMARY
             RoundedRectangle:
                 size: self.size
                 pos: self.pos
