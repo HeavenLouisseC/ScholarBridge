@@ -21,13 +21,16 @@ class Theme:
     PRIMARY_HOVER      = (0.350, 0.280, 0.800, 1.0)  # #5947CC Pressed / Hover state
     PRIMARY_LIGHT      = (0.550, 0.480, 0.950, 1.0)  # #8C7BF2 Highlights & active badges
     PRIMARY_GLOW       = (0.420, 0.350, 0.880, 0.20) # Soft aura / selection background
+    PRIMARY_BG         = (0.420, 0.350, 0.880, 0.15) # Soft violet pill background
 
     # Semantic Status Colors
     SUCCESS            = (0.080, 0.720, 0.480, 1.0)  # #14B87A Escrow & verified green
+    SUCCESS_HOVER      = (0.100, 0.800, 0.530, 1.0)  # #19CC87 Pressed success state
     SUCCESS_BG         = (0.080, 0.720, 0.480, 0.15) # Soft success pill background
     WARNING            = (0.960, 0.620, 0.050, 1.0)  # #F59E0D Star ratings & warnings
     WARNING_BG         = (0.960, 0.620, 0.050, 0.15) # Soft rating pill background
     DANGER             = (0.920, 0.260, 0.300, 1.0)  # #EB424D Errors, logout, withdrawals
+    DANGER_HOVER       = (0.960, 0.320, 0.360, 1.0)  # #F5525C Pressed danger state
     DANGER_BG          = (0.920, 0.260, 0.300, 0.15) # Soft danger pill background
     INFO               = (0.200, 0.600, 0.950, 1.0)  # #3399F2 General informational items
     INFO_BG            = (0.200, 0.600, 0.950, 0.15) # Soft info pill background
