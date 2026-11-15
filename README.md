@@ -1,2 +1,2 @@
-# Scholar-Bridge
+# ScholarBridge
 A school Project in Software Design
